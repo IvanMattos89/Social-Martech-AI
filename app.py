@@ -7,6 +7,7 @@ import ai
 import db
 import rag
 import re
+import social_public
 ROOT=Path(__file__).parent
 for line in (ROOT/'.env').read_text().splitlines() if (ROOT/'.env').exists() else []:
  if line.strip() and not line.startswith('#') and '=' in line:
@@ -63,6 +64,15 @@ def check(name,collect=False):
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT/'public'),**kw)
  def do_GET(self):
+  if self.path.partition('?')[0]=='/api/social/search':
+   try:
+    if len(self.path)>1800:raise ValueError('Pesquisa muito longa.')
+    params=urllib.parse.parse_qs(self.path.partition('?')[2],keep_blank_values=True,max_num_fields=6)
+    if any(len(values)!=1 for values in params.values()):raise ValueError('Parâmetros duplicados.')
+    return self.reply(social_public.search(params.get('q',['moda masculina'])[0],params.get('days',['30'])[0],params.get('tags',[''])[0],self.client_address[0]))
+   except ValueError as error:return self.reply({'error':str(error)},400)
+   except social_public.BusyError as error:return self.reply({'error':str(error)},429)
+   except Exception:return self.reply({'error':'Pesquisa pública temporariamente indisponível. Tente novamente.'},503)
   if self.path=='/api/platforms':return self.reply({'platforms':PLATFORMS})
   if self.path=='/api/client-config':
    url=E('SUPABASE_URL','').rstrip('/');key=E('SUPABASE_PUBLISHABLE_KEY','')

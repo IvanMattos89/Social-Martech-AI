@@ -34,3 +34,7 @@ O [run 47004319863](https://github.com/IvanMattos89/Social-Martech-AI/actions/ru
 ## Revisão de campos, referência visual e APIs reais
 
 62 testes Python, 15 JavaScript e 11 cenários de navegador passaram, além dos 11 testes de banco isolado já validados. O build React passou. Gemini foi testado ao vivo com catálogo fictício e embeddings de 768 dimensões. Supabase de homologação dedicado foi criado e configurado com autorização; API de autenticação e smoke SQL com duas identidades e anon foram verificados sem preservar os dados fictícios. O guia lateral usa respostas locais. Consulte MELHORIAS.md para separar essas evidências dos testes simulados e conhecer os limites restantes.
+
+## Monitor público
+
+71 testes Python e 17 cenários de navegador passaram na integração das fontes públicas. Endpoint HTTP local testado com coleta real: 72 links únicos (42 sociais e 30 notícias), com deduplicação, datas e links; cache confirmado na segunda consulta. O navegador confirmou o filtro social com 42 itens. A coleta não depende de chaves e não cria leads. Limites, fontes e credenciais ainda necessárias estão em MELHORIAS.md.
