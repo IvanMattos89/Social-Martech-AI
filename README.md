@@ -20,3 +20,23 @@ Crie um projeto de desenvolvimento separado. Execute `sql/setup.sql` uma única 
 
 ## V0.5 — RAG e CRM
 Execute `sql/setup.sql` apenas em banco novo e depois `sql/upgrade_v05.sql` uma vez (em banco V0.4, somente upgrade). Configure as mesmas credenciais da V0.4. Abra `/database.html`, faça login, cadastre produtos com descrição, copie o ID do produto e clique em Indexar produto. Edições de nome/descrição invalidam o vetor: reindexe. Registre autorização de adulto, informe ID e necessidade comercial sem dados pessoais, selecione intenção explicitamente observada e clique em Analisar com RAG. O CRM lista leads e permite alterar a etapa. A pontuação 25/65/90 é heurística, não probabilidade. Busca exata por cosseno, 768 dimensões, gemini-embedding-001, limiar inicial 0.35 não calibrado. Não há envio automático. O workflow n8n anterior continua independente, sem RAG. Persistência de lead e histórico não é atômica; concorrência e revogação entre chamadas precisam de testes adicionais. SQL e APIs reais não foram executados; testes Python usam mocks. Aplicativo local, não pronto para produção. Referências: https://supabase.com/docs/guides/ai/vector-columns e https://ai.google.dev/gemini-api/docs/embeddings.
+
+# V0.6 — React + Tailwind
+
+Instale Node.js 22 e Python 3.10+. Configure o mesmo Supabase no `.env` do backend e na tela Configurações (URL e chave publishable). Os scripts SQL da V0.4/V0.5 permanecem necessários; não execute novamente se já instalados.
+
+```powershell
+cd C:\SocialMatch-AI\socialmatch-v06
+python app.py
+```
+Em outro terminal:
+```powershell
+cd C:\SocialMatch-AI\socialmatch-v06\frontend
+npm install
+npm run dev
+```
+Abra http://127.0.0.1:5173/dashboard/. Para servir pelo Python, execute `npm run build` e abra http://127.0.0.1:8765/dashboard/.
+
+Modo demonstração: catálogo e CRM fictícios em memória; alterações não persistem. Monitor social usa o backend e só coleta quando habilitado. Recomendações reais exigem login, empresa, autorização ativa, produtos indexados e Gemini. Nenhuma mensagem é enviada. Sessão em memória; novo login após expiração. Não exponha o servidor local à internet.
+
+Testes: `python -m unittest -v` na raiz e `npm test` em frontend. 23 testes Python e 6 testes JS passaram. Instalação npm bloqueada por DNS no ambiente de geração; build React, testes de navegador, lockfile e integrações reais não validados. Gere e versione package-lock.json após npm install. O workflow n8n continua independente. O monitor social não é um serviço contínuo; consultas são manuais. A interface antiga permanece disponível.

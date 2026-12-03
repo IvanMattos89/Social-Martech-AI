@@ -66,7 +66,7 @@ class Handler(SimpleHTTPRequestHandler):
   if self.path.startswith('/api/'):return self.reply({'error':'Rota inexistente'},404)
   return super().do_GET()
  def do_POST(self):
-  if self.headers.get('Origin') not in (None,'http://127.0.0.1:8765','http://localhost:8765'):return self.reply({'error':'Origem inválida'},403)
+  if self.headers.get('Origin') not in (None,'http://127.0.0.1:8765','http://localhost:8765','http://127.0.0.1:5173','http://localhost:5173'):return self.reply({'error':'Origem inválida'},403)
   if self.path in ('/api/rag','/api/index-product'):
    try:
     token=self.headers.get('Authorization','')
