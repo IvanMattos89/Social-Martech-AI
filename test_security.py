@@ -10,13 +10,14 @@ class Security(unittest.TestCase):
   with self.assertRaises(ValueError):hardening.read_json(io.BytesIO(b'12345'),4)
  def test_redirect(self):self.assertIsNone(hardening.NoRedirect().redirect_request(None,None,302,'',{},'https://example.com'))
  def test_revoked(self):
-  uid='12345678-1234-1234-1234-123456789abc';a={'consent':True,'adult_confirmed':True};api=Mock(side_effect=[[a],[{'id':uid,'name':'x','stock':1,'similarity':.9}],[]]);result=rag.analyze({'company_id':uid,'consent_id':uid,'text':'x'},'token',api,Mock(return_value=[1]*768),Mock(return_value={'status':'pending_human_approval'}));self.assertEqual(result['status'],'blocked');self.assertEqual(api.call_count,3)
+  uid='12345678-1234-1234-1234-123456789abc';a={'consent':True,'adult_confirmed':True};api=Mock(side_effect=[[a],[{'id':uid,'name':'x','price':'10.00','stock':1,'similarity':.9}],[]]);result=rag.analyze({'company_id':uid,'consent_id':uid,'text':'x'},'token',api,Mock(return_value=[1]*768),Mock(return_value={'status':'pending_human_approval'}));self.assertEqual(result['status'],'blocked');self.assertEqual(api.call_count,3)
  def test_http_guards(self):
   server=ThreadingHTTPServer(('127.0.0.1',0),server_v09.Handler);t=threading.Thread(target=server.serve_forever,daemon=True);t.start()
   try:
    base='http://127.0.0.1:'+str(server.server_port)
-   for path,headers in [('/api/ai',{}),('/api/check',{}),('/api/bi',{'Origin':'https://example.com'})]:
+   for path,headers in [('/api/persistent-ai',{}),('/api/ai',{}),('/api/check',{}),('/api/bi',{'Origin':'https://example.com'})]:
     with self.assertRaises(urllib.error.HTTPError) as e:urllib.request.urlopen(urllib.request.Request(base+path,data=b'{}',headers=headers))
     self.assertEqual(e.exception.code,403);self.assertEqual(e.exception.headers['X-Content-Type-Options'],'nosniff')
+    e.exception.close()
    with urllib.request.urlopen(base+'/api/platforms') as r:self.assertEqual(r.status,200)
   finally:server.shutdown();server.server_close();t.join()

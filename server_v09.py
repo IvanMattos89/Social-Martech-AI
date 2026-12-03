@@ -10,7 +10,7 @@ class Handler(server_v08.Handler):
   self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer');self.send_header('X-Frame-Options','DENY');super().end_headers()
  def do_POST(self):
   if self.headers.get('Origin') not in (None,'http://127.0.0.1:8765','http://localhost:8765','http://127.0.0.1:5173','http://localhost:5173'):return self.reply({'error':'Origem inválida'},403)
-  if self.path=='/api/ai':return self.reply({'error':'Use RAG autenticado'},403)
+  if self.path in ('/api/ai','/api/persistent-ai'):return self.reply({'error':'Use RAG autenticado'},403)
   if self.path in ('/api/check','/api/aggregate') and not monitor.valid_secret(self.headers.get('X-Monitor-Secret')):return self.reply({'error':'Acesso operacional necessário'},403)
   return super().do_POST()
  def list_directory(self,path):return self.reply({'error':'Não encontrado'},404)

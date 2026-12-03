@@ -1,5 +1,5 @@
 import hardening
-import os,json,re,urllib.request,urllib.parse
+import os,json,re,urllib.request,urllib.parse,urllib.error
 
 def call(path, token=None, method='GET', payload=None):
     url=os.environ.get('SUPABASE_URL','').rstrip('/')
@@ -8,8 +8,16 @@ def call(path, token=None, method='GET', payload=None):
     headers={'apikey':key,'Content-Type':'application/json','Prefer':'return=representation'}
     if token: headers['Authorization']='Bearer '+token
     req=urllib.request.Request(url+path,headers=headers,method=method,data=None if payload is None else json.dumps(payload).encode())
-    with hardening.open_request(req,timeout=20) as r:
-        return hardening.read_json(r)
+    try:
+        with hardening.open_request(req,timeout=20) as r:
+            return hardening.read_json(r)
+    except urllib.error.HTTPError as error:
+        with error:
+            try: message=hardening.read_json(error,64000).get('message','')
+            except Exception: message=''
+        for reason in ('Catálogo alterado','Consentimento indisponível'):
+            if reason in message:raise ValueError(reason) from None
+        raise ValueError('Operação de banco indisponível') from None
 
 def uid(value):
     import uuid

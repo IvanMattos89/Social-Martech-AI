@@ -16,6 +16,10 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund && npm test && npm run build
         working-directory: frontend
+      - run: npm ci --no-audit --no-fund && npm test
+        working-directory: tests/database
+      - run: npx playwright install --with-deps chromium && npm run test:e2e
+        working-directory: frontend
       - run: cp .env.example .env && docker compose config -q && docker compose up -d --build --wait
       - run: |
           curl --fail --retry 5 http://localhost:8080/healthz

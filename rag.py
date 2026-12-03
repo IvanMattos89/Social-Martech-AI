@@ -1,5 +1,5 @@
 import hardening
-import os,json,math,urllib.request
+import os,json,math,urllib.request,uuid
 import db,ai
 MODEL='gemini-embedding-001'
 def vector(values):
@@ -35,9 +35,18 @@ def analyze(data,token,api=db.call,embedding=embed,runner=ai.run):
  if not isinstance(text,str) or not 0<len(text)<=2000 or intent not in ('compra','pesquisa','curiosidade'):raise ValueError('Entrada inválida')
  rows=api('/rest/v1/rpc/sm_search_products',token,'POST',{'p_company':c,'p_embedding':vector(embedding(text,True)),'p_model':MODEL,'p_limit':8})
  if not rows:return {'status':'no_match'}
- result=runner({'text':text,'adult_confirmed':True,'consent':True,'catalog':[{'id':p['id'],'name':p['name'],'available':True} for p in rows if p['stock']>0]})
+ catalog=[{'id':p['id'],'name':p['name'],'description':p.get('description',''),'price':str(p['price']),'available':True} for p in rows if p['stock']>0]
+ result=runner({'text':text,'adult_confirmed':True,'consent':True,'catalog':catalog})
  if result.get('status')!='pending_human_approval':return result
  if not authorized(api,token,c,s):return {'status':'blocked'}
  result['lead_score']=score(intent); result['retrieved_products']=[{'id':p['id'],'name':p['name'],'similarity':p['similarity']} for p in rows]
- api('/rest/v1/rpc/sm_record_recommendation',token,'POST',{'p_company':c,'p_consent':s,'p_score':score(intent),'p_result':result})
- return result
+ secret=os.getenv('SM_WRITE_SECRET','')
+ if len(secret)<32:raise ValueError('Configure SM_WRITE_SECRET no backend')
+ selected=result.get('recommendation',{}).get('product_ids',[])
+ if not selected or len(set(selected))!=len(selected) or any(i not in {p['id'] for p in catalog} for i in selected):raise ValueError('Seleção inválida')
+ result['catalog_snapshot']=[p for p in catalog if p['id'] in selected]
+ result['intent_observed']=intent
+ result['generation_model']=os.getenv('GEMINI_MODEL','gemini-2.5-flash')
+ request_id=db.uid(data['request_id']) if data.get('request_id') else str(uuid.uuid4())
+ # The RPC locks consent/products, checks snapshots, and records the result atomically.
+ return api('/rest/v1/rpc/sm_record_recommendation',token,'POST',{'p_company':c,'p_consent':s,'p_request':request_id,'p_result':result,'p_write_secret':secret})

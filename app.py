@@ -76,6 +76,9 @@ class Handler(SimpleHTTPRequestHandler):
     if not 0<n<32000:raise ValueError()
     data=json.loads(self.rfile.read(n))
     return self.reply((rag.analyze if self.path=='/api/rag' else rag.index_product)(data,token[7:]))
+   except ValueError as error:
+    if str(error) in ('Catálogo alterado','Consentimento indisponível'):return self.reply({'error':str(error)},409)
+    return self.reply({'error':'Falha na operação RAG; verifique configuração e permissões'},400)
    except Exception:return self.reply({'error':'Falha na operação RAG; verifique configuração e permissões'},400)
   if self.path=='/api/persistent-ai':
    try:

@@ -22,3 +22,7 @@ Revisão local do backend HTTP, monitor SQLite, relatórios, frontend React e co
 Docker indisponível neste ambiente: imagens e Compose não executados. SQL/RLS com dois usuários, Gemini, APIs sociais e n8n continuam sem testes reais. Os bloqueadores de produção de AUDITORIA.md continuam aplicáveis, incluindo autoria das recomendações, retenção dos identificadores de eventos e revisão dos fluxos de consentimento. Nenhuma migração ou alteração em banco remoto foi feita.
 
 As evidências históricas de versões anteriores no README e DEPLOY permanecem como registro; este documento registra a validação desta revisão.
+
+## Validação da candidata 1.1
+
+Após as melhorias descritas em MELHORIAS.md: 61 testes Python, dez testes JavaScript, 11 testes PostgreSQL/pgvector isolados e um fluxo completo em Chromium passaram. Build React passou e npm audit não apontou vulnerabilidades conhecidas. Banco usa autenticação simulada; navegador usa respostas HTTP simuladas. SQL de produção, APIs reais e Docker continuam sem homologação. As evidências de 50 testes acima referem-se à revisão anterior.

@@ -12,3 +12,7 @@ monitor.sqlite3*
 *.sqlite*
 *.db
 frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+private-writer-key.sql
+supabase/.temp/

@@ -15,7 +15,7 @@ class TestMonitor(unittest.TestCase):
  def test_transaction_rollback_and_close(self):
   with self.assertRaises(RuntimeError):
    with self.m.connect() as connection:
-    connection.execute('insert into events values(?,?,?)',('rollback',0,'processing'))
+    connection.execute('insert into events(id,created,status) values(?,?,?)',('rollback',0,'processing'))
     raise RuntimeError('abort')
   with self.assertRaises(sqlite3.ProgrammingError):connection.execute('select 1')
   with self.m.connect() as connection:
@@ -34,3 +34,23 @@ class TestMonitor(unittest.TestCase):
  def test_failure(self):
   self.m.runner=lambda *a:1/0
   with patch('monitor.rag.authorized',return_value=True):self.assertEqual(self.m.event(self.data,'token')['status'],'failed_review_required')
+ def test_reviewed_retry_requires_same_payload_and_is_not_automatic(self):
+  self.m.runner=lambda *a:1/0
+  with patch('monitor.rag.authorized',return_value=True):
+   self.assertEqual(self.m.event(self.data,'token')['status'],'failed_review_required')
+   self.assertEqual(self.m.event(self.data,'token')['status'],'duplicate')
+   self.assertEqual(self.m.event({**self.data,'text':'changed','retry_reviewed':True},'token')['status'],'retry_denied')
+   captured=[]
+   def success(data,token):captured.append(data);return {'status':'pending_human_approval'}
+   self.m.runner=success
+   self.assertEqual(self.m.event({**self.data,'retry_reviewed':True},'token')['status'],'pending_human_approval')
+   self.assertEqual(captured[0]['request_id'],self.data['event_id'])
+   self.assertEqual(self.m.event({**self.data,'retry_reviewed':True},'token')['status'],'retry_denied')
+ def test_invalid_event_does_not_reserve_identifier(self):
+  with self.assertRaises(ValueError):self.m.event({**self.data,'text':''},'token')
+  with self.m.connect() as c:self.assertEqual(c.execute('select count(*) from events').fetchone()[0],0)
+ def test_retention_removes_expired_identifiers(self):
+  with self.m.connect() as c:
+   c.execute('insert into events(id,created,status) values(?,?,?)',('expired',0,'failed_review_required'))
+   self.m.prune(c)
+   self.assertEqual(c.execute('select count(*) from events').fetchone()[0],0)

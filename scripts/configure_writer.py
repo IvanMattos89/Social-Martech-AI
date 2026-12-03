@@ -1,0 +1,33 @@
+"""Provision a local write capability; emits only its hash, never the secret."""
+import argparse
+import hashlib
+import secrets
+from pathlib import Path
+
+
+def configure(env_path, sql_path):
+    if env_path.resolve() == sql_path.resolve():
+        raise ValueError('O SQL e o arquivo de ambiente devem ter destinos distintos')
+    lines = env_path.read_text(encoding='utf-8').splitlines() if env_path.exists() else []
+    matches = [line.split('=', 1)[1].strip() for line in lines if line.partition('=')[0].strip() == 'SM_WRITE_SECRET']
+    if len(matches) > 1:
+        raise ValueError('Remova entradas SM_WRITE_SECRET duplicadas')
+    secret = matches[0] if matches and matches[0] else secrets.token_urlsafe(48)
+    if len(secret) < 32:
+        raise ValueError('SM_WRITE_SECRET deve ter pelo menos 32 caracteres')
+    lines = [line for line in lines if line.partition('=')[0].strip() != 'SM_WRITE_SECRET']
+    env_path.write_text('\n'.join(lines + ['SM_WRITE_SECRET=' + secret]) + '\n', encoding='utf-8')
+    digest = hashlib.sha256(secret.encode('utf-8')).hexdigest()
+    sql_path.write_text(
+        "-- Execute como administrador, após a migração de integridade. Não contém o segredo.\n"
+        "insert into sm_private.backend_keys(id,secret_hash) values(true,decode('" + digest + "','hex'))\n"
+        "on conflict(id) do update set secret_hash=excluded.secret_hash;\n", encoding='utf-8')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--env', type=Path, default=Path('.env'))
+    parser.add_argument('--sql', type=Path, default=Path('private-writer-key.sql'))
+    args = parser.parse_args()
+    configure(args.env, args.sql)
+    print('Segredo preservado/gerado no arquivo .env; SQL de provisionamento criado. Não compartilhe .env.')

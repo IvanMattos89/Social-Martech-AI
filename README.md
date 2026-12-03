@@ -1,3 +1,7 @@
+## Atualização de integridade e fluxo 1.1
+
+A instalação atual exige a migração adicional e `SM_WRITE_SECRET`. Consulte [MELHORIAS.md](MELHORIAS.md) antes de iniciar. Inclui revisão humana, proteção de score/resultados, verificação transacional do catálogo, renovação de sessão, histórico de etapas e testes de banco/navegador. As seções abaixo descrevem versões históricas.
+
 # SocialMatch AI V0.2
 Python 3.10+, sem dependências externas. No PowerShell: `Copy-Item .env.example .env`, edite `.env` localmente e execute `python app.py`. Abra http://127.0.0.1:8765. Nunca compartilhe tokens. O servidor é apenas local, não publique sem autenticação e revisão de segurança.
 

@@ -1,5 +1,5 @@
 import hardening
-import os,json,urllib.request,re
+import os,json,urllib.request,re,decimal
 
 def gemini(role,data):
  key=os.getenv('GEMINI_API_KEY'); model=os.getenv('GEMINI_MODEL','gemini-2.5-flash')
@@ -16,19 +16,31 @@ def validate(data):
  clean=[]
  for p in catalog:
   if not isinstance(p,dict) or not isinstance(p.get('id'),str) or not isinstance(p.get('name'),str): raise ValueError('Produto inválido')
-  if p.get('available') is True: clean.append({'id':p['id'][:80],'name':p['name'][:200]})
+  if len(p['id'])>80 or not 0<len(p['name'])<=200:raise ValueError('Produto inválido')
+  if p.get('available') is True:
+   item={'id':p['id'],'name':p['name'],'description':str(p.get('description',''))[:4000]}
+   if p.get('price') is not None:
+    price=decimal.Decimal(str(p['price']))
+    if not price.is_finite() or price<0:raise ValueError('Preço inválido')
+    item['price']=format(price.quantize(decimal.Decimal('0.01')),'f')
+   clean.append(item)
  return {'text':text,'catalog':clean}
 def run(data,call=gemini):
  state=validate(data)
  if state is None:return {'status':'blocked','message':'Maioridade e autorização necessárias.'}
  for name,role in ROLES:
-  out=call(role,state)
+  if name=='offer':
+   selected=set(state['recommendation']['product_ids'])
+   items=[p for p in state['catalog'] if p['id'] in selected]
+   # Commercial facts come from the catalog; never publish invented model claims.
+   out={'message':'Produtos sugeridos: '+ '; '.join(p['name']+(' — R$ '+p['price'].replace('.',',') if 'price' in p else '') for p in items)+'. Disponibilidade e condições sujeitas à revisão humana.'}
+  else:out=call(role,state)
   if not isinstance(out,dict):raise ValueError('Resposta inválida')
   if name=='recommendation':
    ids=out.get('product_ids'); allowed={p['id'] for p in state['catalog']}
    if not isinstance(ids,list) or any(not isinstance(i,str) or i not in allowed for i in ids):raise ValueError('Produto fora do catálogo')
    if not ids:return {'status':'no_match'}
-  if name=='offer' and (not isinstance(out.get('message'),str) or not 0<len(out['message'])<=1000):raise ValueError('Oferta inválida')
+  if name=='offer' and (not isinstance(out.get('message'),str) or not 0<len(out['message'])<=4000):raise ValueError('Oferta inválida')
   state[name]={k:v for k,v in out.items() if k in {'analysis':('interests','intent'),'recommendation':('product_ids',),'offer':('message',),'review':('approved','reason')}[name]}
  if state['review'].get('approved') is not True:return {'status':'rejected'}
  return {'status':'pending_human_approval','analysis':state['analysis'],'recommendation':state['recommendation'],'offer':state['offer'],'review':state['review']}
