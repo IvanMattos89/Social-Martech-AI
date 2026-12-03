@@ -18,4 +18,11 @@ class BI(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    m=monitor.Monitor(pathlib.Path(d)/'m.db');self.assertEqual(bi.trends(m),[])
  def test_csv(self):self.assertIn('roi;',bi.export_csv({'metrics':{'roi':None}}))
+ def test_conversion_events_are_separate_from_current_cohort(self):
+  def api(path,token):
+   if 'sm_companies' in path:return [{'id':'company'}]
+   if 'sm_stage_history' in path:return [{'lead_id':'old-lead'},{'lead_id':'old-lead'},{'lead_id':'another-lead'}]
+   return []
+  metrics=bi.report({'company_id':'00000000-0000-0000-0000-000000000001','start':'2026-12-01','end':'2026-12-02'},'token',api)['metrics']
+  self.assertEqual(metrics['converted'],0);self.assertEqual(metrics['conversion_events'],3);self.assertEqual(metrics['leads_converted_in_period'],2)
 if __name__=='__main__':unittest.main()

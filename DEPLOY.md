@@ -1,3 +1,7 @@
+## Atualização para a candidata 1.1
+
+Consulte [MELHORIAS.md](MELHORIAS.md) para a migração obrigatória, provisionamento do segredo de escrita, validação e limitações atuais. O procedimento RC1 abaixo é histórico e não inclui o novo provisionamento. Não faça rollback apenas do código após aplicar a migração: versões anteriores de escrita são incompatíveis.
+
 # V1.0 RC1 — implantação e homologação
 
 Status: candidato à homologação, não aprovado para produção. Docker não está instalado no ambiente de criação. Build React, imagens, Compose e GitHub Actions não foram executados. 47 testes Python (incluindo quatro HTTP locais) e seis JavaScript passaram. Serviços externos não foram chamados.

@@ -1,7 +1,7 @@
 FROM node:22-alpine AS build
 WORKDIR /app/frontend
 COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm test && npm run build
 FROM nginxinc/nginx-unprivileged:1.28-alpine

@@ -29,7 +29,11 @@ def report(data,token,api=db.call):
  period='&created_at=gte.'+str(a)+'T00:00:00Z&created_at=lt.'+str(end)+'T00:00:00Z'
  leads=pages(api,token,'sm_leads',q+period); recs=pages(api,token,'sm_recommendations',q+period)
  finance=pages(api,token,'sm_finance_daily',q+'&day=gte.'+str(a)+'&day=lt.'+str(end))
- return {'start':str(a),'end':str(b),'basis':'UTC; leads criados no período, estágio atual; valores financeiros informados manualmente','metrics':summarize(leads,recs,finance)}
+ transitions=pages(api,token,'sm_stage_history',q+period+'&new_stage=eq.convertido')
+ metrics=summarize(leads,recs,finance)
+ metrics['conversion_events']=len(transitions)
+ metrics['leads_converted_in_period']=len({x['lead_id'] for x in transitions})
+ return {'start':str(a),'end':str(b),'basis':'UTC; funil: leads criados no período e estágio atual; eventos de conversão: mudanças registradas após a migração 1.1, inclusive leads antigos; valores financeiros manuais','metrics':metrics}
 
 def trends(monitor):
  # Latest two successful samples per platform; never sum repeated samples.

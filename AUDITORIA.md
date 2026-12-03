@@ -1,3 +1,7 @@
+## Revisão posterior de integridade
+
+[MELHORIAS.md](MELHORIAS.md) registra as correções de autoria operacional, estoque, retenção, revisão humana e testes locais de RLS. A auditoria V0.9 abaixo permanece como histórico; homologação externa e requisitos operacionais continuam pendentes.
+
 # Auditoria V0.9 — 02/12/2026
 Base: V0.8. Revisão estática dos módulos Python, SQL, React e workflow de monitoramento; não constitui auditoria exaustiva de todos os arquivos. Não houve pentest externo.
 
