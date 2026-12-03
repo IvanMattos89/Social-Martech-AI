@@ -1,3 +1,4 @@
+import hardening
 import os,json,urllib.request,urllib.parse,urllib.error
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
@@ -35,7 +36,7 @@ def spec(name):
  return specs.get(name)
 def request(url,params,headers):
  req=urllib.request.Request(url+('?' + urllib.parse.urlencode(params) if params else ''),headers={'Accept':'application/json',**headers})
- with urllib.request.urlopen(req,timeout=12) as r: return json.loads(r.read(2_000_000))
+ with hardening.open_request(req,timeout=12) as r: return hardening.read_json(r)
 def texts(name,data):
  if name=='YouTube': return [x['snippet']['topLevelComment']['snippet']['textDisplay'] for x in data.get('items',[])]
  if name in ('Instagram','Facebook','Threads'): return [x.get('text',x.get('message','')) for x in data.get('data',[])]
@@ -92,8 +93,10 @@ class Handler(SimpleHTTPRequestHandler):
    except Exception: return self.reply({'error':'Análise indisponível ou entrada inválida; verifique configuração Gemini.'},400)
   if self.path not in ('/api/check','/api/aggregate'):return self.reply({'error':'Rota inexistente'},404)
   try:
-   n=int(self.headers.get('Content-Length','0'));assert 0<n<4096
-   name=json.loads(self.rfile.read(n))['platform'];assert name in PLATFORMS
+   n=int(self.headers.get('Content-Length','0'));
+   if not 0<n<4096:raise ValueError() 
+   name=json.loads(self.rfile.read(n))['platform']
+   if name not in PLATFORMS:raise ValueError()
   except Exception:return self.reply({'error':'Entrada inválida'},400)
   return self.reply(check(name,self.path.endswith('aggregate')))
  def reply(self,data,status=200):
