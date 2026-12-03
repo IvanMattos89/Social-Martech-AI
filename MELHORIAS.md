@@ -78,3 +78,7 @@ Para usar dados próprios, entre ou cadastre-se em Configurações, confirme o e
 ### Pesquisa real de moda masculina
 
 Pesquisa de mercado contém oito referências públicas de Hering, C&A e Renner, consultadas em 02/12/2026, com fonte por produto e exportação CSV. É uma amostra manual de catálogos, não medição de demanda. Versões consultadas podem estar em cache. Preços da busca não confirmados na página ficam separados; itens com indisponibilidade indicada são sinalizados. Produtos não foram importados para estoque nem convertidos em leads. Fontes e ressalvas estão em frontend/src/market-data.json.
+
+## Ajuste de acesso à simulação
+
+A simulação de produtos pode ser executada diretamente com o texto da necessidade, sem cadastro fictício de pessoa ou autorização. Sem vínculo selecionado, nenhum lead é criado. A análise real com Gemini continua exigindo login, empresa e autorização ativa. O resultado ganhou resumo legível e detalhes técnicos recolhíveis; há acesso direto a Configurações para entrar no modo real. Foram acrescentados testes de regressão para o cenário “roupa masculina” da captura enviada e para manter o bloqueio da análise real sem autorização.

@@ -796,17 +796,31 @@ function App() {
                     {demo ? "Simulação de recomendação" : "Análise semântica"}
                   </h2>
                   {demo ? (
-                    <p>
-                      Teste por palavras do catálogo fictício, sem Gemini. Para
-                      pesquisa real de produtos, abra Pesquisa de mercado.
-                    </p>
+                    <>
+                      <p>
+                        Teste por palavras do catálogo fictício, sem Gemini.
+                        Para pesquisa real de produtos, abra Pesquisa de
+                        mercado.
+                      </p>
+                      <p>
+                        Para testar produtos, basta escrever a necessidade e
+                        clicar em Simular. Não é necessário cadastrar uma pessoa
+                        ou autorização fictícia.
+                      </p>
+                      <button
+                        className="secondary"
+                        onClick={() => T("Configurações")}
+                      >
+                        Entrar para usar Gemini real
+                      </button>
+                    </>
                   ) : (
                     <p>
                       Gemini exige backend configurado, produto indexado e
                       autorização ativa.
                     </p>
                   )}
-                  {!cid && (
+                  {!demo && !cid && (
                     <p role="status">
                       Cadastre e selecione uma autorização{" "}
                       {demo ? "fictícia" : "ativa"} em Autorizações para
@@ -827,7 +841,11 @@ function App() {
                     value={cid}
                     onChange={(e) => ID(e.target.value)}
                   >
-                    <option value="">Selecione autorização ativa</option>
+                    <option value="">
+                      {demo
+                        ? "Teste de produtos sem vincular pessoa"
+                        : "Selecione autorização ativa"}
+                    </option>
                     {consents
                       .filter(
                         (c) => c.consent && c.adult_confirmed && !c.revoked_at,
@@ -856,7 +874,7 @@ function App() {
                   </select>
                   <button
                     disabled={
-                      !cid ||
+                      (!demo && !cid) ||
                       !text.trim() ||
                       (!demo &&
                         (!company ||
@@ -868,6 +886,7 @@ function App() {
                       act(async () => {
                         if (demo) {
                           if (
+                            cid &&
                             !consents.some(
                               (c) =>
                                 c.id === cid &&
@@ -887,29 +906,30 @@ function App() {
                               ...old,
                               {
                                 id,
-                                consent_id: cid,
+                                consent_id: cid || null,
                                 created_at: new Date().toISOString(),
                                 request_id: id,
                                 result: r,
                               },
                             ]);
-                            L((old) =>
-                              old.some((x) => x.consent_id === cid)
-                                ? old.map((x) =>
-                                    x.consent_id === cid
-                                      ? { ...x, score: r.lead_score }
-                                      : x,
-                                  )
-                                : [
-                                    ...old,
-                                    {
-                                      id: crypto.randomUUID(),
-                                      consent_id: cid,
-                                      stage: "novo",
-                                      score: r.lead_score,
-                                    },
-                                  ],
-                            );
+                            if (cid)
+                              L((old) =>
+                                old.some((x) => x.consent_id === cid)
+                                  ? old.map((x) =>
+                                      x.consent_id === cid
+                                        ? { ...x, score: r.lead_score }
+                                        : x,
+                                    )
+                                  : [
+                                      ...old,
+                                      {
+                                        id: crypto.randomUUID(),
+                                        consent_id: cid,
+                                        stage: "novo",
+                                        score: r.lead_score,
+                                      },
+                                    ],
+                              );
                           }
                           return;
                         }
@@ -931,9 +951,29 @@ function App() {
                       : "Analisar com Gemini"}
                   </button>
                   {result && (
-                    <pre className="whitespace-pre-wrap break-all text-sm">
-                      {JSON.stringify(result, null, 2)}
-                    </pre>
+                    <div className="space-y-3" role="status">
+                      <p>
+                        {result.status === "pending_human_approval"
+                          ? demo
+                            ? "Simulação concluída. Revise os produtos abaixo."
+                            : "Análise com Gemini concluída. Revise os produtos abaixo."
+                          : result.status === "no_match"
+                            ? result.message ||
+                              "Nenhum produto compatível encontrado no catálogo."
+                            : result.status === "blocked"
+                              ? "Autorização indisponível. Selecione uma autorização ativa."
+                              : result.status === "rejected"
+                                ? "A revisão automática não aprovou a recomendação. Revise a necessidade e o catálogo."
+                                : "Operação concluída."}
+                      </p>
+                      {result.offer?.message && <p>{result.offer.message}</p>}
+                      <details>
+                        <summary>Detalhes técnicos do resultado</summary>
+                        <pre className="whitespace-pre-wrap break-all text-sm">
+                          {JSON.stringify(result, null, 2)}
+                        </pre>
+                      </details>
+                    </div>
                   )}
                 </div>
                 <Recommendations

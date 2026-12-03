@@ -2,33 +2,76 @@ import { test, expect } from "@playwright/test";
 const company = "11111111-1111-4111-8111-111111111111";
 const second = "99999999-9999-4999-8999-999999999999";
 
-test('guide, quick actions and global module search navigate without pretending to call Gemini',async({page})=>{
- await offline(page);
- await expect(page.getByRole('button',{name:'Enviar pergunta ao guia'})).toBeDisabled();
- await page.getByLabel('Pergunta ao guia do painel').fill('Como cadastrar produto?');
- await page.getByRole('button',{name:'Enviar pergunta ao guia'}).click();
- await expect(page.getByText('Cadastre nome, descrição, preço e estoque.',{exact:false})).toBeVisible();
- await page.locator('.assistant-message').getByRole('button',{name:'Abrir Catálogo'}).click();
- await expect(page.getByRole('heading',{name:'Catálogo',exact:true,level:1})).toBeVisible();
- for(const [button,heading] of [['Ver relatórios','Business Intelligence'],['Pesquisar mercado','Pesquisa de mercado'],['Ver catálogo','Catálogo'],['Analisar necessidade','Recomendações']]){
-  await page.getByRole('button',{name:button,exact:true}).click();
-  await expect(page.getByRole('heading',{name:heading,exact:true,level:1})).toBeVisible();
- }
- await page.getByLabel('Buscar módulo do painel').fill('CRM');await page.getByRole('button',{name:'Buscar módulo',exact:true}).click();
- await expect(page.getByRole('heading',{name:'CRM',exact:true,level:1})).toBeVisible();
- await page.getByRole('button',{name:'Abrir visão geral'}).click();await expect(page.getByRole('heading',{name:'Pipeline comercial'})).toBeVisible();
+test("guide, quick actions and global module search navigate without pretending to call Gemini", async ({
+  page,
+}) => {
+  await offline(page);
+  await expect(
+    page.getByRole("button", { name: "Enviar pergunta ao guia" }),
+  ).toBeDisabled();
+  await page
+    .getByLabel("Pergunta ao guia do painel")
+    .fill("Como cadastrar produto?");
+  await page.getByRole("button", { name: "Enviar pergunta ao guia" }).click();
+  await expect(
+    page.getByText("Cadastre nome, descrição, preço e estoque.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await page
+    .locator(".assistant-message")
+    .getByRole("button", { name: "Abrir Catálogo" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Catálogo", exact: true, level: 1 }),
+  ).toBeVisible();
+  for (const [button, heading] of [
+    ["Ver relatórios", "Business Intelligence"],
+    ["Pesquisar mercado", "Pesquisa de mercado"],
+    ["Ver catálogo", "Catálogo"],
+    ["Analisar necessidade", "Recomendações"],
+  ]) {
+    await page.getByRole("button", { name: button, exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: heading, exact: true, level: 1 }),
+    ).toBeVisible();
+  }
+  await page.getByLabel("Buscar módulo do painel").fill("CRM");
+  await page
+    .getByRole("button", { name: "Buscar módulo", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "CRM", exact: true, level: 1 }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Abrir visão geral" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Pipeline comercial" }),
+  ).toBeVisible();
 });
 
-test('desktop and mobile layout keep content inside the viewport',async({page})=>{
- await offline(page);
- for(const width of [390,800,1440]){
-  await page.setViewportSize({width,height:900});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-  await expect(page.getByRole('heading',{name:'Pipeline comercial'})).toBeVisible();
-  await nav(page,'Catálogo');await expect(page.getByLabel('Nome',{exact:true})).toBeVisible();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-  await nav(page,'Visão geral');
- }
+test("desktop and mobile layout keep content inside the viewport", async ({
+  page,
+}) => {
+  await offline(page);
+  for (const width of [390, 800, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await expect(
+      page.getByRole("heading", { name: "Pipeline comercial" }),
+    ).toBeVisible();
+    await nav(page, "Catálogo");
+    await expect(page.getByLabel("Nome", { exact: true })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await nav(page, "Visão geral");
+  }
 });
 
 async function offline(page) {
@@ -247,11 +290,9 @@ test("catalog checks all input fields, editing, clear, index simulation and dele
   expect(await stock.evaluate((e) => e.validity.stepMismatch)).toBe(true);
   await stock.fill("2");
   await page.getByRole("button", { name: "Cadastrar produto" }).click();
-  const card = page
-    .locator("article")
-    .filter({
-      has: page.getByRole("heading", { name: "Camisa teste", exact: true }),
-    });
+  const card = page.locator("article").filter({
+    has: page.getByRole("heading", { name: "Camisa teste", exact: true }),
+  });
   await card.getByRole("button", { name: "Editar", exact: true }).click();
   await price.fill("89.90");
   await page.getByRole("button", { name: "Salvar edição" }).click();
@@ -296,7 +337,7 @@ test("demo consent, intent, text, analysis, review, details and revocation work 
   await page.getByRole("button", { name: "Aprovar recomendação" }).click();
   await expect(page.getByRole("alert")).toContainText("Revisão fictícia");
   await page.getByText("Detalhes da análise", { exact: true }).click();
-  await expect(page.locator("details")).toHaveAttribute("open", "");
+  await expect(page.locator("details").filter({has:page.getByText("Detalhes da análise",{exact:true})})).toHaveAttribute("open", "");
   await page.getByLabel("Necessidade expressa").fill("Roupa feminina");
   await page
     .getByRole("button", { name: "Simular recomendação (sem Gemini)" })
@@ -311,7 +352,7 @@ test("demo consent, intent, text, analysis, review, details and revocation work 
   await expect(page.getByLabel("Autorização para análise")).toHaveValue("");
   await expect(
     page.getByRole("button", { name: "Simular recomendação (sem Gemini)" }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await nav(page, "CRM");
   await page.getByLabel("Etapa do lead").first().selectOption("perdido");
 });
@@ -436,5 +477,42 @@ test("BI validates date fields and financial inputs, records, exports, handles d
   await page.getByRole("button", { name: "Consultar amostras" }).click();
   await expect(
     page.getByText("Instagram: 2 itens", { exact: false }),
+  ).toBeVisible();
+});
+
+test("product-only demo reproduces roupa masculina screenshot without fictitious consent or lead", async ({
+  page,
+}) => {
+  await offline(page);
+  await nav(page, "Recomendações");
+  await page.getByLabel("Necessidade expressa").fill("roupa masculina");
+  const button = page.getByRole("button", {
+    name: "Simular recomendação (sem Gemini)",
+  });
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(
+    page.getByText("Simulação concluída. Revise os produtos abaixo."),
+  ).toBeVisible();
+  await expect(
+    page.getByText("SIMULAÇÃO:", { exact: false }).first(),
+  ).toContainText("Camiseta masculina");
+  await expect(page.locator(".insight-bar")).toContainText("3 leads");
+  await page.getByRole("button", { name: "Aprovar recomendação" }).click();
+  await expect(page.getByRole("alert")).toContainText("Revisão fictícia");
+  await page
+    .getByRole("button", { name: "Entrar para usar Gemini real" })
+    .click();
+  await expect(page.getByLabel("E-mail")).toBeVisible();
+});
+test("real Gemini still requires an active consent", async ({ page }) => {
+  await connected(page);
+  await nav(page, "Recomendações");
+  await page.getByLabel("Necessidade expressa").fill("roupa masculina");
+  await expect(
+    page.getByRole("button", { name: "Analisar com Gemini", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByText("Cadastre e selecione uma autorização", { exact: false }),
   ).toBeVisible();
 });

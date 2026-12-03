@@ -44,7 +44,7 @@ export default function AssistantRail({ navigate, capabilities }) {
     } else if (/analise|recomend/.test(normalized)) {
       target = "Recomendações";
       answer =
-        "Selecione uma autorização e descreva a necessidade. No modo demonstração, o teste usa regras locais sem Gemini.";
+        "Na demonstração, descreva o produto e clique em Simular, sem cadastrar autorização. Para Gemini real, entre em Configurações e selecione uma autorização ativa.";
     } else
       answer =
         "Posso orientar sobre catálogo, autorizações, recomendações, CRM, pesquisa de mercado e relatórios. Este guia usa respostas locais.";

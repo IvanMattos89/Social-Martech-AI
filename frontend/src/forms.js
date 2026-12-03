@@ -120,6 +120,7 @@ export function localAnalysis(text, intent, products) {
 }
 export function checkLocalReview(item, products, consents) {
   if (
+    !(item.result.simulation && !item.consent_id) &&
     !consents.some(
       (c) =>
         c.id === item.consent_id &&
