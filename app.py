@@ -4,6 +4,7 @@ from pathlib import Path
 from collections import Counter
 import ai
 import db
+import rag
 import re
 ROOT=Path(__file__).parent
 for line in (ROOT/'.env').read_text().splitlines() if (ROOT/'.env').exists() else []:
@@ -66,6 +67,15 @@ class Handler(SimpleHTTPRequestHandler):
   return super().do_GET()
  def do_POST(self):
   if self.headers.get('Origin') not in (None,'http://127.0.0.1:8765','http://localhost:8765'):return self.reply({'error':'Origem inválida'},403)
+  if self.path in ('/api/rag','/api/index-product'):
+   try:
+    token=self.headers.get('Authorization','')
+    if not token.startswith('Bearer '):return self.reply({'error':'Login necessário'},401)
+    n=int(self.headers.get('Content-Length','0'))
+    if not 0<n<32000:raise ValueError()
+    data=json.loads(self.rfile.read(n))
+    return self.reply((rag.analyze if self.path=='/api/rag' else rag.index_product)(data,token[7:]))
+   except Exception:return self.reply({'error':'Falha na operação RAG; verifique configuração e permissões'},400)
   if self.path=='/api/persistent-ai':
    try:
     token=self.headers.get('Authorization','')
