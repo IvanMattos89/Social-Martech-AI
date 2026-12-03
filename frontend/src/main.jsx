@@ -412,6 +412,17 @@ function App() {
                   operacional. Para dados públicos já pesquisados, abra Pesquisa
                   de mercado.
                 </p>
+                <section className="panel space-y-3">
+                  <h2>Oportunidades comerciais</h2>
+                  <p>{demo ? "Demonstração fictícia" : "Recomendações da empresa selecionada"} · {history.length} registros · {leads.length} leads</p>
+                  {history.slice(-10).reverse().map((h) => (
+                    <article key={h.id}>
+                      <p>Intenção: {h.result?.intent_observed || "Não informada"}</p>
+                      <p>{h.result?.offer?.message || "Sem oferta registrada"}</p>
+                    </article>
+                  ))}
+                  <button onClick={() => T(tabs[5])}>Analisar interação autorizada</button>
+                </section>
                 {capabilities?.monitor === false && (
                   <p role="status">
                     Segredo do monitor ainda não configurado no servidor.
@@ -868,7 +879,7 @@ function App() {
                     value={intent}
                     onChange={(e) => IN(e.target.value)}
                   >
-                    {["curiosidade", "pesquisa", "compra"].map((x) => (
+                    {(demo ? ["curiosidade", "pesquisa", "compra"] : ["curiosidade", "pesquisa", "compra", "auto"]).map((x) => (
                       <option key={x}>{x}</option>
                     ))}
                   </select>
@@ -898,7 +909,7 @@ function App() {
                             throw Error(
                               "Selecione uma autorização fictícia ativa.",
                             );
-                          const r = localAnalysis(text, intent, products);
+                          const r = localAnalysis(text, intent === "auto" ? "curiosidade" : intent, products);
                           R(r);
                           if (r.status === "pending_human_approval") {
                             const id = crypto.randomUUID();
