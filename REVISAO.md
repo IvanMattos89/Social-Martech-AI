@@ -26,3 +26,7 @@ As evidências históricas de versões anteriores no README e DEPLOY permanecem 
 ## Validação da candidata 1.1
 
 Após as melhorias descritas em MELHORIAS.md: 61 testes Python, dez testes JavaScript, 11 testes PostgreSQL/pgvector isolados e um fluxo completo em Chromium passaram. Build React passou e npm audit não apontou vulnerabilidades conhecidas. Banco usa autenticação simulada; navegador usa respostas HTTP simuladas. SQL de produção, APIs reais e Docker continuam sem homologação. As evidências de 50 testes acima referem-se à revisão anterior.
+
+## CI remoto da implementação 1.1
+
+O [run 47004319863](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47004319863), commit `12d9795`, passou em todas as etapas: testes Python/JS/banco/Chromium, build React, build de imagens e smoke tests Docker Compose. Supera a pendência de execução de containers registrada acima; integrações reais, concorrência e homologação externa continuam pendentes.

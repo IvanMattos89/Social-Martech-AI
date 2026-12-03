@@ -47,9 +47,9 @@ Validação local concluída: 61 testes Python, dez JavaScript, 11 de banco isol
 - Frontend: `cd frontend; npm ci; npm test; npm run build`.
 - Banco isolado: `cd tests/database; npm ci; npm test`. PGlite executa PostgreSQL e pgvector com os scripts SQL originais, dois usuários fictícios e papel anon; a autenticação Supabase é simulada no bootstrap. Testa permissões, isolamento, segredo, estoque/preço, revogação, rollback, idempotência, revisão e histórico.
 - Navegador: em frontend, `npx playwright install chromium; npm run test:e2e`. Executa Chromium real com respostas HTTP simuladas, sem Gemini/Supabase reais.
-- CI inclui testes Python, JS, banco, navegador, build e smoke tests Docker. CI remoto precisa ser acompanhado antes da promoção.
+- CI inclui testes Python, JS, banco, navegador, build e smoke tests Docker. A execução [47004319863](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47004319863), no commit `12d9795`, passou por todas as etapas, incluindo Chromium, build de imagens, healthcheck e smoke tests Compose. Esses testes usam configuração sem credenciais reais e não homologam serviços externos.
 
-O único projeto Supabase conectado foi inspecionado somente para identificar tabelas: não contém o SocialMatch e não foi alterado. Docker indisponível localmente; Compose e imagens não executados nesta revisão. Ainda faltam testes em Supabase de homologação (Auth/Data API e concorrência em conexões distintas), Gemini, APIs sociais, n8n, recuperação de backup e carga. PGlite não substitui esses ensaios. Exclusão/exportação completas, equipes e revisão jurídica continuam pendentes. Não promover a produção apenas com os testes locais.
+O único projeto Supabase conectado foi inspecionado somente para identificar tabelas: não contém o SocialMatch e não foi alterado. Docker indisponível localmente; imagens e Compose foram executados com sucesso no GitHub Actions, com healthcheck e smoke tests HTTP. Ainda faltam testes em Supabase de homologação (Auth/Data API e concorrência em conexões distintas), Gemini, APIs sociais, n8n, recuperação de backup e carga. PGlite não substitui esses ensaios. Exclusão/exportação completas, equipes e revisão jurídica continuam pendentes. Não promover a produção apenas com os testes locais.
 
 ## Histórico de publicação
 
