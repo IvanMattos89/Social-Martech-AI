@@ -1,3 +1,26 @@
+# SocialMatch AI — candidata 1.1
+
+[![CI](https://github.com/IvanMattos89/Social-Martech-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/IvanMattos89/Social-Martech-AI/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/Python-3.12-blue) ![React](https://img.shields.io/badge/React-18-blue) ![Docker](https://img.shields.io/badge/Docker-Compose-blue) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-green)
+
+Plataforma experimental de recomendação comercial com consentimento e revisão humana. **Não homologada para produção.**
+
+[Manual](docs/MANUAL.md) · [Arquitetura](docs/ARQUITETURA.md) · [Homologação](docs/HOMOLOGACAO.md) · [Implantação](DEPLOY.md)
+
+## Histórico
+
+| Versão | Marco | Código |
+|---|---|---|
+| 0.1 | Protótipo | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.1) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.1.0) |
+| 0.2 | Multirredes | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.2) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.2.0) |
+| 0.3 | Gemini e n8n | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.3) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.3.0) |
+| 0.4 | Supabase | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.4) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.4.0) |
+| 0.5 | RAG e CRM | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.5) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.5.0) |
+| 0.6 | React | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.6) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.6.0) |
+| 0.7 | Monitoramento | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.7) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.7.0) |
+| 0.8 | BI | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.8) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.8.0) |
+| 0.9 | Segurança | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.9) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.9.0) |
+| 1.0-rc1 | Docker e CI | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v1.0-rc1) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v1.0.0-rc.1) |
+
 ## Monitor social com fontes reais
 
 Abra `/dashboard/?view=monitor`: pesquisa pública de Mastodon por hashtag e Google Notícias RSS, sem token. A consulta inicia automaticamente, separa posts e notícias, mostra links/datas, exporta CSV e atualiza a cada cinco minutos enquanto a tela permanece aberta. Instagram e demais conectores privados continuam exigindo credenciais. Veja as limitações e evidências em [MELHORIAS.md](MELHORIAS.md).
@@ -10,7 +33,9 @@ A interface foi ajustada à referência visual e recebeu validação dos campos,
 
 A instalação atual exige a migração adicional e `SM_WRITE_SECRET`. Consulte [MELHORIAS.md](MELHORIAS.md) antes de iniciar. Inclui revisão humana, proteção de score/resultados, verificação transacional do catálogo, renovação de sessão, histórico de etapas e testes de banco/navegador. As seções abaixo descrevem versões históricas.
 
-# SocialMatch AI V0.2
+## Documentação histórica
+
+### V0.2
 Python 3.10+, sem dependências externas. No PowerShell: `Copy-Item .env.example .env`, edite `.env` localmente e execute `python app.py`. Abra http://127.0.0.1:8765. Nunca compartilhe tokens. O servidor é apenas local, não publique sem autenticação e revisão de segurança.
 
 14 conectores HTTP preliminares; Snapchat planejado. Instagram, Facebook, YouTube, Threads e Bluesky têm coleta agregada opcional de uma fonte configurada, limitada a uma página. Demais conectores apenas verificam um endpoint de conta/bot; não monitoram perfis. Credenciais devem ser obtidas nos portais oficiais com escopos apropriados. Versões, permissões e termos precisam ser confirmados antes do uso. Meta versão configurável. A coleta fica desabilitada por padrão. Não use para perfilar menores, identificar pessoas ou enviar publicidade não solicitada. O simulador anterior usa dados fictícios e regras locais; Gemini, n8n, Supabase e OAuth interativo não estão implementados. Não há envio de mensagens.
