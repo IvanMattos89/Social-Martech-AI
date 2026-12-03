@@ -1,12 +1,7 @@
-# SocialMatch AI
-MVP acadêmico MarTech. Abra index.html no navegador; não requer instalação. Dados fictícios e persistência local. Não use dados pessoais reais.
+# SocialMatch AI V0.2
+Python 3.10+, sem dependências externas. No PowerShell: `Copy-Item .env.example .env`, edite `.env` localmente e execute `python app.py`. Abra http://127.0.0.1:8765. Nunca compartilhe tokens. O servidor é apenas local, não publique sem autenticação e revisão de segurança.
 
-## Teste
-1. Monitor Social: use o exemplo de corrida e marque autorização. Analise: Esportes, 95 pontos, produtos em estoque. Prepare oferta e confira em Ofertas.
-2. Repita sem autorização: oferta bloqueada.
-3. Use texto sem categoria: nenhuma recomendação.
-4. Cadastre produto no catálogo e repita análise.
-5. Revogue autorização em Perfis: rascunhos associados são removidos.
+14 conectores HTTP preliminares; Snapchat planejado. Instagram, Facebook, YouTube, Threads e Bluesky têm coleta agregada opcional de uma fonte configurada, limitada a uma página. Demais conectores apenas verificam um endpoint de conta/bot; não monitoram perfis. Credenciais devem ser obtidas nos portais oficiais com escopos apropriados. Versões, permissões e termos precisam ser confirmados antes do uso. Meta versão configurável. A coleta fica desabilitada por padrão. Não use para perfilar menores, identificar pessoas ou enviar publicidade não solicitada. O simulador anterior usa dados fictícios e regras locais; Gemini, n8n, Supabase e OAuth interativo não estão implementados. Não há envio de mensagens.
 
-## Arquitetura futura
-Interface -> webhook autenticado n8n -> validação de permissões -> Gemini (classificação estruturada, sem atributos sensíveis) -> consulta ao catálogo Supabase -> revisão -> aprovação humana. Integrações oficiais de redes sociais dependem de permissões e termos; não implementar coleta indiscriminada. Aplicar RLS, autenticação, gestão de segredos, retenção, auditoria e exclusão antes de produção. O motor atual usa expressões regulares e pontuação fixa; não representa probabilidade de compra. Nenhuma mensagem é enviada. Não há backend nem integração real nesta versão.
+## Testes
+`python -m unittest -v` verifica estados sem credenciais, bloqueio de coleta, extração e agregação com dados fictícios. Testes reais exigem credenciais e acesso externo. Não confundir resposta HTTP bem-sucedida com autorização comercial.
