@@ -1,6 +1,7 @@
 """Local durable scheduler and authenticated internal webhook. No raw events persisted."""
 import os, json, sqlite3, time, hmac, hashlib, threading, logging, uuid
 from pathlib import Path
+from contextlib import contextmanager
 import app, rag, db
 LOG=logging.getLogger('socialmatch.monitor')
 PLATFORMS=('Instagram','Facebook','YouTube','Threads','Bluesky')
@@ -10,7 +11,14 @@ class Monitor:
   with self.connect() as c:
    c.execute('create table if not exists snapshots(id integer primary key, platform text, created real, result text)')
    c.execute('create table if not exists events(id text primary key, created real, status text)')
- def connect(self): return sqlite3.connect(self.path,timeout=15)
+ @contextmanager
+ def connect(self):
+  connection=sqlite3.connect(self.path,timeout=15)
+  try:
+   with connection:
+    yield connection
+  finally:
+   connection.close()
  def poll(self):
   if not self.lock.acquire(False): return {'status':'busy'}
   try:
@@ -47,7 +55,7 @@ class Monitor:
  def latest(self):
   with self.connect() as c: return {p:json.loads(r) for p,r in c.execute('select s.platform,s.result from snapshots s join (select platform,max(id) id from snapshots group by platform) x on s.id=x.id')}
 def valid_secret(value):
- secret=os.getenv('MONITOR_WEBHOOK_SECRET',''); return len(secret)>=32 and hmac.compare_digest(secret,value or '')
+ secret=os.getenv('MONITOR_WEBHOOK_SECRET',''); return len(secret)>=32 and hmac.compare_digest(secret.encode('utf-8'),(value or '').encode('utf-8'))
 def schedule(m,stop,interval):
  while not stop.is_set():
   try: m.poll()
