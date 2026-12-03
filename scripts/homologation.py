@@ -47,7 +47,14 @@ def embedding():
 def generation():
     data=request("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{"x-goog-api-key":os.environ["HOMOLOG_GEMINI_KEY"]},{"contents":[{"parts":[{"text":"Responda apenas OK. Teste fictício de homologação."}]}]})
     if not any(p.get("text","").strip() for c in data.get("candidates",[]) for p in c.get("content",{}).get("parts",[])): raise ValueError("Empty generation")
+def pages():
+    url="https://ivanmattos89.github.io/Social-Martech-AI/"
+    with urllib.request.build_opener(NoRedirect()).open(url,timeout=30) as response:
+        raw=response.read(2000001)
+        if response.status!=200 or len(raw)>2000000 or b"socialmatch" not in raw.lower():
+            raise ValueError("Unexpected demo")
 base=["HOMOLOG_SUPABASE_URL","HOMOLOG_SUPABASE_KEY"]
+probe("public_demo",[],pages)
 probe("supabase_anon",base,anon)
 probe("supabase_login_and_logout",base+["HOMOLOG_EMAIL","HOMOLOG_PASSWORD"],login)
 probe("gemini_embedding",["HOMOLOG_GEMINI_KEY"],embedding)
