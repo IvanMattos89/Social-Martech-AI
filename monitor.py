@@ -47,7 +47,7 @@ class Monitor:
  def event(self,data,token):
   eid=str(uuid.UUID(data['event_id'])); company=db.uid(data['company_id']); consent=db.uid(data['consent_id'])
   text=data['text'];intent=data.get('intent','curiosidade')
-  if not isinstance(text,str) or not 0<len(text)<=2000 or intent not in ('compra','pesquisa','curiosidade'):raise ValueError('Evento inválido')
+  if not isinstance(text,str) or not 0<len(text)<=2000 or intent not in ('compra','pesquisa','curiosidade','auto'):raise ValueError('Evento inválido')
   # Authenticate and scope before reserving an event identifier.
   if not rag.authorized(db.call,token,company,consent): return {'status':'blocked'}
   key=hashlib.sha256((company+consent+eid).encode()).hexdigest()
