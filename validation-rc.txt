@@ -1,0 +1,7 @@
+Python: 47 tests OK
+JavaScript: 6 tests OK
+Python compileall: OK
+YAML: parsed with PyYAML (not Compose validation)
+Docker unavailable; build and Compose not executed
+npm build not executed; dependencies unavailable in V0.9
+GitHub Actions not executed; no remote deployment

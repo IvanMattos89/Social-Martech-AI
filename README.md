@@ -51,3 +51,6 @@ Execute `sql/upgrade_v08.sql` após setup.sql e upgrade_v05.sql (somente uma vez
 
 ## V0.9 — homologação
 Execute `sql/upgrade_v09.sql` após os scripts anteriores, em ambiente de teste. Use exclusivamente `python server_v09.py` para esta versão. O servidor restringe IA anônima e coleta sem segredo; páginas HTML legadas não são suportadas para essas operações. No React, informe o segredo operacional no Monitor Social. Consulte AUDITORIA.md para bloqueadores. Não publique antes da homologação. Execute `python -m unittest -v` e `cd frontend; npm install; npm test; npm run build`. A instalação offline falhou neste ambiente. Não houve teste real de RLS, Gemini, APIs ou n8n.
+
+## V1.0 RC1
+Use `docker compose up -d --build --wait` após configurar .env. Consulte [DEPLOY.md](DEPLOY.md) para implantação e critérios de aceite. Não aprovado para produção.
