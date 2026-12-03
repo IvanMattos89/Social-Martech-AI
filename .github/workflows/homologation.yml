@@ -1,0 +1,33 @@
+name: Homologacao externa
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: socialmatch-homologacao
+  cancel-in-progress: false
+jobs:
+  probes:
+    if: github.ref == 'refs/heads/main'
+    environment: homologacao
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Executar probes externos
+        env:
+          HOMOLOG_SUPABASE_URL: ${{ vars.HOMOLOG_SUPABASE_URL }}
+          HOMOLOG_SUPABASE_KEY: ${{ secrets.HOMOLOG_SUPABASE_KEY }}
+          HOMOLOG_EMAIL: ${{ secrets.HOMOLOG_EMAIL }}
+          HOMOLOG_PASSWORD: ${{ secrets.HOMOLOG_PASSWORD }}
+          HOMOLOG_GEMINI_KEY: ${{ secrets.HOMOLOG_GEMINI_KEY }}
+        run: python scripts/homologation.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homologation-results
+          path: homologation-results.json
+          retention-days: 14

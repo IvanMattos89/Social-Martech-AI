@@ -1,10 +1,16 @@
-# SocialMatch AI — candidata 1.1
+# SocialMatch AI — V1.1 RC1
 
 [![CI](https://github.com/IvanMattos89/Social-Martech-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/IvanMattos89/Social-Martech-AI/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/Python-3.12-blue) ![React](https://img.shields.io/badge/React-18-blue) ![Docker](https://img.shields.io/badge/Docker-Compose-blue) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-green)
 
 Plataforma experimental de recomendação comercial com consentimento e revisão humana. **Não homologada para produção.**
 
 [Manual](docs/MANUAL.md) · [Arquitetura](docs/ARQUITETURA.md) · [Homologação](docs/HOMOLOGACAO.md) · [Implantação](DEPLOY.md)
+
+## V1.1 RC1 — 02/12/2026
+
+PR #1 integrado em 6dee9af27881750d0d86b307de66759cd59423bb. CI do commit cbc9ebb aprovado em [push](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47013563391) e [pull request](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47013569845): Python, JS, banco isolado, Chromium, React e Docker Compose. A validação do merge na main deve ser consultada em Actions. Supabase hospedado e Gemini tiveram smoke tests reportados em MELHORIAS.md; autenticação completa, concorrência, n8n, redes sociais e segurança de produção permanecem pendentes.
+
+Instalação: siga MELHORIAS.md para a migração adicional e SM_WRITE_SECRET. Não reaplique migrações existentes. Pré-lançamento, não homologado para produção.
 
 ## Histórico
 
