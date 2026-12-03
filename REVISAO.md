@@ -30,3 +30,7 @@ Após as melhorias descritas em MELHORIAS.md: 61 testes Python, dez testes JavaS
 ## CI remoto da implementação 1.1
 
 O [run 47004319863](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47004319863), commit `12d9795`, passou em todas as etapas: testes Python/JS/banco/Chromium, build React, build de imagens e smoke tests Docker Compose. Supera a pendência de execução de containers registrada acima; integrações reais, concorrência e homologação externa continuam pendentes.
+
+## Revisão de campos, referência visual e APIs reais
+
+62 testes Python, 15 JavaScript e 11 cenários de navegador passaram, além dos 11 testes de banco isolado já validados. O build React passou. Gemini foi testado ao vivo com catálogo fictício e embeddings de 768 dimensões. Supabase de homologação dedicado foi criado e configurado com autorização; API de autenticação e smoke SQL com duas identidades e anon foram verificados sem preservar os dados fictícios. O guia lateral usa respostas locais. Consulte MELHORIAS.md para separar essas evidências dos testes simulados e conhecer os limites restantes.

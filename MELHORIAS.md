@@ -54,3 +54,27 @@ O único projeto Supabase conectado foi inspecionado somente para identificar ta
 ## Histórico de publicação
 
 O ZIP recebido é um conjunto de snapshots antigos e não inclui estas correções. Seu script não foi executado. Não substitua silenciosamente snapshots já publicados: mantenha os arquivos históricos, registre hashes e publique esta revisão como uma nova candidata após homologação. Um push atômico por versão não torna a publicação de todo o histórico atômica. A sequência criada pelo script é uma reconstrução posterior, não evidência de datas originais de desenvolvimento.
+
+## Revisão visual, campos e conexões reais — 02/12/2026
+
+O painel segue a composição da referência visual fornecida: navegação superior, cartões em duas colunas, tema azul escuro com acentos roxo/ciano e guia lateral. Os módulos permanecem Dashboard/Visão geral, Monitor social, CRM Kanban, Catálogo, Autorizações, Recomendações Gemini/RAG, Business Intelligence e Pesquisa de mercado. O guia lateral é local e não simula respostas do Gemini.
+
+### Campos e botões
+
+A demonstração permite testar catálogo, indexação simulada, autorização fictícia, recomendação por regras locais, revisão e CRM sem credenciais. Esses registros ficam em memória e nunca são gravados como dados reais. A análise com Gemini continua exigindo sessão, empresa, autorização ativa e produto indexado. Telas informam os requisitos em vez de deixar controles inativos sem explicação.
+
+Os testes de navegador cobrem todas as telas, campos de catálogo e autenticação, criação/seleção de empresa, monitor, autorização/revogação, intenção e necessidade, revisão, relatório/finanças/datas, duplicatas, downloads, filtros, busca de módulos, ações rápidas, guia e resoluções de 390, 800 e 1440 pixels. Os serviços nesses testes usam respostas simuladas. Também houve inspeção do painel real servido em localhost, sem erros JavaScript.
+
+### Conexões reais
+
+Com autorização do usuário, foi criado um projeto Supabase separado de homologação na região de São Paulo; os scripts e a migração de integridade foram aplicados e o segredo de escrita provisionado. O projeto anterior não foi alterado. A API Auth/settings respondeu HTTP 200 e a leitura anônima de produtos foi negada. O smoke SQL em tests/database/hosted-smoke.sql passou no PostgreSQL hospedado: duas identidades SQL, papel anon, isolamento, integridade de score e idempotência. Todos os dados e usuários fictícios dessa transação foram revertidos. Isso não substitui login completo via GoTrue nem testes concorrentes em conexões distintas.
+
+O verificador de segurança do Supabase retornou apenas o aviso informativo de RLS sem política na tabela privada de chaves. A ausência de políticas é intencional para negar leitura aos clientes; não criar uma política de acesso público. Referência: https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy.
+
+A chave Gemini foi configurada pelo usuário no .env local e validada com chamadas reais. O modelo anterior gemini-2.5-flash retornou 404 para conta nova; foi substituído por gemini-3.5-flash-lite, indicado pela resposta da API. O fluxo de análise/seleção/revisão passou com catálogo fictício; gemini-embedding-001 retornou 768 dimensões. Nenhum resultado desse teste foi persistido. Credenciais não foram versionadas. O painel carrega automaticamente apenas a URL e a chave publishable do Supabase; chaves Gemini e de escrita não são expostas.
+
+Para usar dados próprios, entre ou cadastre-se em Configurações, confirme o e-mail se solicitado, crie a empresa, cadastre/indexe o catálogo e registre autorização documentada. Não foram criadas contas reais em nome do usuário. APIs sociais continuam sem tokens; configurar Gemini/Supabase não conecta Instagram, Facebook ou outras redes automaticamente.
+
+### Pesquisa real de moda masculina
+
+Pesquisa de mercado contém oito referências públicas de Hering, C&A e Renner, consultadas em 02/12/2026, com fonte por produto e exportação CSV. É uma amostra manual de catálogos, não medição de demanda. Versões consultadas podem estar em cache. Preços da busca não confirmados na página ficam separados; itens com indisponibilidade indicada são sinalizados. Produtos não foram importados para estoque nem convertidos em leads. Fontes e ressalvas estão em frontend/src/market-data.json.

@@ -46,7 +46,7 @@ def analyze(data,token,api=db.call,embedding=embed,runner=ai.run):
  if not selected or len(set(selected))!=len(selected) or any(i not in {p['id'] for p in catalog} for i in selected):raise ValueError('Seleção inválida')
  result['catalog_snapshot']=[p for p in catalog if p['id'] in selected]
  result['intent_observed']=intent
- result['generation_model']=os.getenv('GEMINI_MODEL','gemini-2.5-flash')
+ result['generation_model']=os.getenv('GEMINI_MODEL','gemini-3.5-flash-lite')
  request_id=db.uid(data['request_id']) if data.get('request_id') else str(uuid.uuid4())
  # The RPC locks consent/products, checks snapshots, and records the result atomically.
  return api('/rest/v1/rpc/sm_record_recommendation',token,'POST',{'p_company':c,'p_consent':s,'p_request':request_id,'p_result':result,'p_write_secret':secret})

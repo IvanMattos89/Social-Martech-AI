@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "test": "node --test src/api.test.js src/session.test.js",
+    "test": "node --test src/api.test.js src/session.test.js src/forms.test.js",
     "test:e2e": "playwright test"
   },
   "dependencies": {

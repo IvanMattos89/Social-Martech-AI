@@ -1,3 +1,7 @@
+## Painel e conexões atuais
+
+A interface foi ajustada à referência visual e recebeu validação dos campos, demonstração funcional e pesquisa pública de moda masculina. Configurações carrega automaticamente a URL e a chave publishable do backend. O modelo de geração padrão passou a `gemini-3.5-flash-lite`; a chave Gemini fica apenas no `.env` do servidor. Consulte as evidências e os requisitos em [MELHORIAS.md](MELHORIAS.md).
+
 ## Atualização de integridade e fluxo 1.1
 
 A instalação atual exige a migração adicional e `SM_WRITE_SECRET`. Consulte [MELHORIAS.md](MELHORIAS.md) antes de iniciar. Inclui revisão humana, proteção de score/resultados, verificação transacional do catálogo, renovação de sessão, histórico de etapas e testes de banco/navegador. As seções abaixo descrevem versões históricas.

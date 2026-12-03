@@ -1,0 +1,24 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {productInput,companyInput,loginInput,consentInput,dateRange,financeInput,localAnalysis,checkLocalReview} from './forms.js';
+import {csv} from './download.js';
+test('product numeric, whitespace and size boundaries',()=>{
+ for(const form of [{name:' ',description:'',price:'1',stock:'1'},{name:'x',description:'',price:'',stock:'1'},{name:'x',description:'',price:'1',stock:'1.5'},{name:'x'.repeat(201),description:'',price:'1',stock:'1'}])assert.throws(()=>productInput(form));
+ assert.deepEqual(productInput({name:' x ',description:' y ',price:'0',stock:'0'}),{name:'x',description:'y',price:0,stock:0});
+});
+test('company, login and consent fields reject invalid input',()=>{
+ assert.throws(()=>companyInput(' '));assert.throws(()=>companyInput('x'.repeat(121)));assert.equal(companyInput(' x '),'x');
+ assert.throws(()=>loginInput('bad','password',false));assert.throws(()=>loginInput('x@y.com','123',true));assert.equal(loginInput(' x@y.com ','123456',true).email,'x@y.com');
+ assert.throws(()=>consentInput('x','x',false,true));assert.throws(()=>consentInput(' ','x',true,true));assert.equal(consentInput('x','x',true,true).consent,true);
+});
+test('report rejects reversed, impossible, empty and oversized dates',()=>{
+ for(const pair of [['','2026-01-01'],['2026-02-30','2026-03-01'],['2026-03-01','2026-02-01'],['2024-01-01','2026-01-01']])assert.throws(()=>dateRange(...pair));
+ dateRange('2026-12-01','2026-12-02');assert.throws(()=>financeInput('2026-12-01','-1','0'));assert.throws(()=>financeInput('2026-12-01','','0'));assert.equal(financeInput('2026-12-01','0','0').revenue,'0');
+});
+test('demo analysis and review never manufacture unmatched products or bypass revocation',()=>{
+ const products=[{id:'p',name:'Camisa masculina',description:'Algodão',price:99,stock:1}];
+ assert.equal(localAnalysis('vestido feminino','pesquisa',products).status,'no_match');
+ const result=localAnalysis('camisa masculina','compra',products);assert.equal(result.simulation,true);assert.equal(result.lead_score,90);
+ const item={consent_id:'c',result},consents=[{id:'c',consent:true,adult_confirmed:true}];checkLocalReview(item,products,consents);
+ assert.throws(()=>checkLocalReview(item,[{...products[0],stock:0}],consents));assert.throws(()=>checkLocalReview(item,products,[{...consents[0],revoked_at:'now'}]));
+});
+test('CSV preserves quoting and neutralizes formula prefixes',()=>{const result=csv([['=1+1','a"b',null,99]]);assert.ok(result.startsWith('\ufeff'));assert.ok(result.includes("'=1+1"));assert.ok(result.includes('a""b'));});

@@ -21,3 +21,13 @@ class Security(unittest.TestCase):
     e.exception.close()
    with urllib.request.urlopen(base+'/api/platforms') as r:self.assertEqual(r.status,200)
   finally:server.shutdown();server.server_close();t.join()
+ def test_client_config_only_exposes_publishable_values(self):
+  import os,json
+  server=ThreadingHTTPServer(('127.0.0.1',0),server_v09.Handler);t=threading.Thread(target=server.serve_forever,daemon=True);t.start()
+  try:
+   url='http://127.0.0.1:'+str(server.server_port)+'/api/client-config'
+   with patch.dict(os.environ,{'SUPABASE_URL':'https://example.supabase.co','SUPABASE_PUBLISHABLE_KEY':'sb_publishable_test','GEMINI_API_KEY':'never-public','SM_WRITE_SECRET':'never-public'}):
+    with urllib.request.urlopen(url) as response:self.assertEqual(json.load(response),{'url':'https://example.supabase.co','key':'sb_publishable_test'})
+   with patch.dict(os.environ,{'SUPABASE_URL':'https://example.supabase.co','SUPABASE_PUBLISHABLE_KEY':'sb_secret_never_public'}):
+    with urllib.request.urlopen(url) as response:self.assertEqual(json.load(response),{})
+  finally:server.shutdown();server.server_close();t.join()

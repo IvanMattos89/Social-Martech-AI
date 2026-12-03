@@ -2,7 +2,7 @@ import hardening
 import os,json,urllib.request,re,decimal
 
 def gemini(role,data):
- key=os.getenv('GEMINI_API_KEY'); model=os.getenv('GEMINI_MODEL','gemini-2.5-flash')
+ key=os.getenv('GEMINI_API_KEY'); model=os.getenv('GEMINI_MODEL','gemini-3.5-flash-lite')
  if not key or not re.fullmatch(r'[\w.-]+',model): raise ValueError('Configure Gemini')
  body={'systemInstruction':{'parts':[{'text':role}]},'contents':[{'parts':[{'text':json.dumps(data,ensure_ascii=False)}]}],'generationConfig':{'responseMimeType':'application/json'}}
  req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',data=json.dumps(body).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key})

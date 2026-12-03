@@ -64,6 +64,10 @@ class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT/'public'),**kw)
  def do_GET(self):
   if self.path=='/api/platforms':return self.reply({'platforms':PLATFORMS})
+  if self.path=='/api/client-config':
+   url=E('SUPABASE_URL','').rstrip('/');key=E('SUPABASE_PUBLISHABLE_KEY','')
+   return self.reply({'url':url,'key':key} if re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co',url) and hardening.publishable(key) else {})
+  if self.path=='/api/capabilities':return self.reply({'gemini':bool(E('GEMINI_API_KEY')),'database':bool(E('SUPABASE_URL') and E('SUPABASE_PUBLISHABLE_KEY')),'writer':len(E('SM_WRITE_SECRET',''))>=32,'monitor':len(E('MONITOR_WEBHOOK_SECRET',''))>=32,'collection':E('ALLOW_AGGREGATE_COLLECTION')=='true'})
   if self.path.startswith('/api/'):return self.reply({'error':'Rota inexistente'},404)
   return super().do_GET()
  def do_POST(self):
