@@ -1,3 +1,12 @@
+## Evidências verificadas em 03/12/2026 (UTC)
+
+- CI main no commit c0428b277a3d6d6af45cff607de5ed500c398bf8: [47024065985](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47024065985), job validate concluído com sucesso; Python, JS, PGlite, Chromium, React, Docker Compose e smoke HTTP.
+- Supabase SocialMatch Homologação: nove tabelas com RLS habilitado, nenhuma com SELECT para anon. INSERT direto de leads, recomendações, revisões e histórico negado a authenticated.
+- Reexecução de tests/database/hosted-smoke.sql no banco hospedado: passed (duas identidades SQL, anon, writer, score, idempotência); fixtures revertidas.
+- Advisor de segurança: um INFO rls_enabled_no_policy em sm_private.backend_keys, ausência de política intencional. Não conceder acesso. [Referência](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+- Não executados nesta rodada: login GoTrue completo, concorrência real, Gemini ponta a ponta, n8n, APIs sociais, backup/restauração, carga, pentest e revisão jurídica. Smoke Gemini anterior documentado em MELHORIAS.md não equivale a homologação completa.
+- Nenhuma alteração permanente no banco; produção não aprovada.
+
 ## V1.1 RC1 — 02/12/2026
 
 PR #1 integrado em 6dee9af27881750d0d86b307de66759cd59423bb. CI do commit cbc9ebb aprovado em [push](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47013563391) e [pull request](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47013569845): Python, JS, banco isolado, Chromium, React e Docker Compose. A validação do merge na main deve ser consultada em Actions. Supabase hospedado e Gemini tiveram smoke tests reportados em MELHORIAS.md; autenticação completa, concorrência, n8n, redes sociais e segurança de produção permanecem pendentes.
