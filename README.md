@@ -6,6 +6,14 @@ Plataforma experimental de recomendação comercial com consentimento e revisão
 
 [Manual](docs/MANUAL.md) · [Arquitetura](docs/ARQUITETURA.md) · [Homologação](docs/HOMOLOGACAO.md) · [Implantação](DEPLOY.md)
 
+## Estado da homologação — 03/12/2026
+
+- [Demonstração pública](https://ivanmattos89.github.io/Social-Martech-AI/): [workflow Pages concluído](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47003443500). Demonstração estática, não backend de produção.
+- [CI recente](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47210392898): sucesso no commit d03ad9bbf38ba1d77bda3a1981dedb8491f9a081.
+- [Homologação externa](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47134998933): quatro cenários sem configuração e nove não implementados na execução registrada. O teste de URL pública foi acrescentado posteriormente e ainda não tem evidência nessa execução.
+- Supabase hospedado: smoke SQL repetido com sucesso (duas identidades SQL, anon, writer, score e idempotência), sem equivaler a login real pela API.
+- V1.2 em desenvolvimento: Gemini/RAG ponta a ponta, n8n e APIs sociais ainda pendentes de validação. Consulte [testes externos](docs/TESTES_EXTERNOS.md). Não homologado para produção.
+
 ## V1.1 RC1 — 02/12/2026
 
 PR #1 integrado em 6dee9af27881750d0d86b307de66759cd59423bb. CI do commit cbc9ebb aprovado em [push](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47013563391) e [pull request](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47013569845): Python, JS, banco isolado, Chromium, React e Docker Compose. A validação do merge na main deve ser consultada em Actions. Supabase hospedado e Gemini tiveram smoke tests reportados em MELHORIAS.md; autenticação completa, concorrência, n8n, redes sociais e segurança de produção permanecem pendentes.
