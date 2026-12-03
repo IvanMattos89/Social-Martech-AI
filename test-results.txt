@@ -1,0 +1,21 @@
+test_age (test_ai.Tests.test_age) ... ok
+test_block (test_ai.Tests.test_block) ... ok
+test_no_match (test_ai.Tests.test_no_match) ... ok
+test_reject (test_ai.Tests.test_reject) ... ok
+test_success (test_ai.Tests.test_success) ... ok
+test_unknown (test_ai.Tests.test_unknown) ... ok
+test_aggregate (test_app.Tests.test_aggregate) ... ok
+test_block (test_app.Tests.test_block) ... ok
+test_missing (test_app.Tests.test_missing) ... ok
+test_mock (test_app.Tests.test_mock) ... ok
+test_snap (test_app.Tests.test_snap) ... ok
+test_specs (test_app.Tests.test_specs) ... ok
+test_blocked (test_db.DBTests.test_blocked) ... ok
+test_invalid_id (test_db.DBTests.test_invalid_id) ... ok
+test_no_consent (test_db.DBTests.test_no_consent) ... ok
+test_persist (test_db.DBTests.test_persist) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.004s
+
+OK

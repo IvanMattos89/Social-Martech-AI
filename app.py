@@ -3,6 +3,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 from collections import Counter
 import ai
+import db
 import re
 ROOT=Path(__file__).parent
 for line in (ROOT/'.env').read_text().splitlines() if (ROOT/'.env').exists() else []:
@@ -65,6 +66,14 @@ class Handler(SimpleHTTPRequestHandler):
   return super().do_GET()
  def do_POST(self):
   if self.headers.get('Origin') not in (None,'http://127.0.0.1:8765','http://localhost:8765'):return self.reply({'error':'Origem inválida'},403)
+  if self.path=='/api/persistent-ai':
+   try:
+    token=self.headers.get('Authorization','')
+    if not token.startswith('Bearer '):return self.reply({'error':'Login necessário'},401)
+    n=int(self.headers.get('Content-Length','0'))
+    if not 0<n<32000:raise ValueError()
+    return self.reply(db.analyze(json.loads(self.rfile.read(n)),token[7:],ai.run))
+   except Exception:return self.reply({'error':'Análise ou persistência indisponível'},400)
   if self.path=='/api/ai':
    try:
     n=int(self.headers.get('Content-Length','0'))
