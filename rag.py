@@ -1,18 +1,17 @@
-import hardening
 import os,json,math,urllib.request
 import db,ai
 MODEL='gemini-embedding-001'
 def vector(values):
  if not isinstance(values,list) or len(values)!=768 or any(type(x) not in (float,int) or not math.isfinite(x) for x in values): raise ValueError('Vetor inválido')
- norm=math.hypot(*values)
- if not norm or not math.isfinite(norm): raise ValueError('Vetor vazio')
+ norm=math.sqrt(sum(x*x for x in values))
+ if not norm: raise ValueError('Vetor vazio')
  return [x/norm for x in values]
 def embed(text,query=False):
  key=os.getenv('GEMINI_API_KEY')
  if not key: raise ValueError('Configure Gemini')
  payload={'model':'models/'+MODEL,'content':{'parts':[{'text':text}]},'taskType':'RETRIEVAL_QUERY' if query else 'RETRIEVAL_DOCUMENT','outputDimensionality':768}
  req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':embedContent',data=json.dumps(payload).encode(),headers={'x-goog-api-key':key,'Content-Type':'application/json'})
- with hardening.open_request(req,timeout=30) as r: return vector(hardening.read_json(r)['embedding']['values'])
+ with urllib.request.urlopen(req,timeout=30) as r: return vector(json.load(r)['embedding']['values'])
 def index_product(data,token,api=db.call,embedding=embed):
  c=db.uid(data['company_id']); p=db.uid(data['product_id']); path='/rest/v1/sm_products?company_id=eq.'+c+'&id=eq.'+p
  rows=api(path,token)
@@ -39,5 +38,8 @@ def analyze(data,token,api=db.call,embedding=embed,runner=ai.run):
  if result.get('status')!='pending_human_approval':return result
  if not authorized(api,token,c,s):return {'status':'blocked'}
  result['lead_score']=score(intent); result['retrieved_products']=[{'id':p['id'],'name':p['name'],'similarity':p['similarity']} for p in rows]
- api('/rest/v1/rpc/sm_record_recommendation',token,'POST',{'p_company':c,'p_consent':s,'p_score':score(intent),'p_result':result})
+ path='/rest/v1/sm_leads?company_id=eq.'+c+'&consent_id=eq.'+s
+ if api(path,token):api(path,token,'PATCH',{'score':score(intent)})
+ else:api('/rest/v1/sm_leads',token,'POST',{'company_id':c,'consent_id':s,'score':score(intent)})
+ api('/rest/v1/sm_recommendations',token,'POST',{'company_id':c,'consent_id':s,'result':result})
  return result

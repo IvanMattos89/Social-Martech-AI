@@ -4,11 +4,3 @@ node_modules/
 public/dashboard/
 
 monitor.sqlite3*
-
-.env.*
-!.env.example
-*.pem
-*.key
-*.sqlite*
-*.db
-frontend/dist/
