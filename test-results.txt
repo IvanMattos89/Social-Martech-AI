@@ -14,6 +14,12 @@ test_blocked (test_db.DBTests.test_blocked) ... ok
 test_invalid_id (test_db.DBTests.test_invalid_id) ... ok
 test_no_consent (test_db.DBTests.test_no_consent) ... ok
 test_persist (test_db.DBTests.test_persist) ... ok
+test_block (test_monitor.TestMonitor.test_block) ... ok
+test_duplicate (test_monitor.TestMonitor.test_duplicate) ... ok
+test_failure (test_monitor.TestMonitor.test_failure) ... ok
+test_no_raw (test_monitor.TestMonitor.test_no_raw) ... ok
+test_poll (test_monitor.TestMonitor.test_poll) ... ok
+test_secret (test_monitor.TestMonitor.test_secret) ... ok
 test_block (test_rag.RagTest.test_block) ... ok
 test_dimension (test_rag.RagTest.test_dimension) ... ok
 test_no_match (test_rag.RagTest.test_no_match) ... ok
@@ -23,6 +29,6 @@ test_vector (test_rag.RagTest.test_vector) ... ok
 test_zero (test_rag.RagTest.test_zero) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 0.005s
+Ran 29 tests in 0.062s
 
 OK

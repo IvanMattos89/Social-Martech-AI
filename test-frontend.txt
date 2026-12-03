@@ -1,42 +1,38 @@
-
-> socialmatch-ai@0.6.0 test
-> node --test
-
 TAP version 13
 # Subtest: tenant filter
 ok 1 - tenant filter
   ---
-  duration_ms: 1.124451
+  duration_ms: 0.747093
   type: 'test'
   ...
 # Subtest: reject filter injection
 ok 2 - reject filter injection
   ---
-  duration_ms: 0.44108
+  duration_ms: 0.345931
   type: 'test'
   ...
 # Subtest: reject secret
 ok 3 - reject secret
   ---
-  duration_ms: 2.080059
+  duration_ms: 1.255643
   type: 'test'
   ...
 # Subtest: reject external host
 ok 4 - reject external host
   ---
-  duration_ms: 0.613489
+  duration_ms: 0.420134
   type: 'test'
   ...
 # Subtest: metrics
 ok 5 - metrics
   ---
-  duration_ms: 1.31328
+  duration_ms: 0.984454
   type: 'test'
   ...
 # Subtest: stages
 ok 6 - stages
   ---
-  duration_ms: 0.198345
+  duration_ms: 0.360885
   type: 'test'
   ...
 1..6
@@ -47,4 +43,4 @@ ok 6 - stages
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 107.148063
+# duration_ms 82.408155
