@@ -2,6 +2,7 @@ import os,json,urllib.request,urllib.parse,urllib.error
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 from collections import Counter
+import ai
 import re
 ROOT=Path(__file__).parent
 for line in (ROOT/'.env').read_text().splitlines() if (ROOT/'.env').exists() else []:
@@ -64,6 +65,12 @@ class Handler(SimpleHTTPRequestHandler):
   return super().do_GET()
  def do_POST(self):
   if self.headers.get('Origin') not in (None,'http://127.0.0.1:8765','http://localhost:8765'):return self.reply({'error':'Origem inválida'},403)
+  if self.path=='/api/ai':
+   try:
+    n=int(self.headers.get('Content-Length','0'))
+    if not 0<n<32000: raise ValueError()
+    return self.reply(ai.run(json.loads(self.rfile.read(n))))
+   except Exception: return self.reply({'error':'Análise indisponível ou entrada inválida; verifique configuração Gemini.'},400)
   if self.path not in ('/api/check','/api/aggregate'):return self.reply({'error':'Rota inexistente'},404)
   try:
    n=int(self.headers.get('Content-Length','0'));assert 0<n<4096
