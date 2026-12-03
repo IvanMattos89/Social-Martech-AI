@@ -1,3 +1,11 @@
+## Auditoria complementar — 03/12/2026 UTC
+
+Consultas reais ao catálogo PostgreSQL: nove funções sm_* / sm_private verificadas. Três SECURITY DEFINER no schema privado, search_path vazio, anon sem EXECUTE. RPCs públicas de recomendação, revisão e busca sem EXECUTE para anon. Três funções auxiliares de trigger ainda têm EXECUTE para anon; revisar privilégio mínimo, sem afirmar exploração.
+
+Advisor health: nenhum alerta. Advisor performance: três FKs sem índice de cobertura (sm_reviews.reviewer_id, sm_stage_history.actor_id, sm_stage_history.lead_id); sete índices sem uso observado, não remover sem carga representativa. [Referência](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys).
+
+Não houve alteração de schema nesta rodada. Login GoTrue, concorrência, Gemini/RAG ponta a ponta, n8n, redes sociais, backup/restauração, carga e pentest permanecem sem aprovação. Backend localhost e credenciais externas não acessíveis nesta sessão. Não promover para produção.
+
 ## Evidências verificadas em 03/12/2026 (UTC)
 
 - CI main no commit c0428b277a3d6d6af45cff607de5ed500c398bf8: [47024065985](https://github.com/IvanMattos89/Social-Martech-AI/actions/runs/47024065985), job validate concluído com sucesso; Python, JS, PGlite, Chromium, React, Docker Compose e smoke HTTP.
