@@ -18,6 +18,7 @@ import Dashboard from "./Dashboard.jsx";
 import AssistantRail from "./AssistantRail.jsx";
 import MarketResearch from "./MarketResearch.jsx";
 import SocialMonitor from "./SocialMonitor.jsx";
+import InstagramConnect from "./InstagramConnect.jsx";
 import {
   productInput,
   companyInput,
@@ -458,6 +459,7 @@ function App() {
                       onChange={(e) => MS(e.target.value)}
                     />
                   </label>
+                  <InstagramConnect secret={monitorSecret} />
                   <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
                     {platforms.map((p) => (
                       <div className="panel space-y-3" key={p}>
