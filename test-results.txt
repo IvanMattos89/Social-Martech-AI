@@ -10,6 +10,15 @@ test_missing (test_app.Tests.test_missing) ... ok
 test_mock (test_app.Tests.test_mock) ... ok
 test_snap (test_app.Tests.test_snap) ... ok
 test_specs (test_app.Tests.test_specs) ... ok
+test_conversion (test_bi.BI.test_conversion) ... ok
+test_csv (test_bi.BI.test_csv) ... ok
+test_dates (test_bi.BI.test_dates) ... ok
+test_denied (test_bi.BI.test_denied) ... ok
+test_empty (test_bi.BI.test_empty) ... ok
+test_roi (test_bi.BI.test_roi) ... ok
+test_scope (test_bi.BI.test_scope) ... ok
+test_trends (test_bi.BI.test_trends) ... ok
+test_zero_cost (test_bi.BI.test_zero_cost) ... ok
 test_blocked (test_db.DBTests.test_blocked) ... ok
 test_invalid_id (test_db.DBTests.test_invalid_id) ... ok
 test_no_consent (test_db.DBTests.test_no_consent) ... ok
@@ -29,6 +38,6 @@ test_vector (test_rag.RagTest.test_vector) ... ok
 test_zero (test_rag.RagTest.test_zero) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.062s
+Ran 38 tests in 0.066s
 
 OK

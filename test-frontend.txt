@@ -2,37 +2,37 @@ TAP version 13
 # Subtest: tenant filter
 ok 1 - tenant filter
   ---
-  duration_ms: 0.747093
+  duration_ms: 0.839638
   type: 'test'
   ...
 # Subtest: reject filter injection
 ok 2 - reject filter injection
   ---
-  duration_ms: 0.345931
+  duration_ms: 0.316677
   type: 'test'
   ...
 # Subtest: reject secret
 ok 3 - reject secret
   ---
-  duration_ms: 1.255643
+  duration_ms: 1.447425
   type: 'test'
   ...
 # Subtest: reject external host
 ok 4 - reject external host
   ---
-  duration_ms: 0.420134
+  duration_ms: 0.207081
   type: 'test'
   ...
 # Subtest: metrics
 ok 5 - metrics
   ---
-  duration_ms: 0.984454
+  duration_ms: 1.133526
   type: 'test'
   ...
 # Subtest: stages
 ok 6 - stages
   ---
-  duration_ms: 0.360885
+  duration_ms: 0.112693
   type: 'test'
   ...
 1..6
@@ -43,4 +43,4 @@ ok 6 - stages
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 82.408155
+# duration_ms 79.335145
