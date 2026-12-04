@@ -1,4 +1,4 @@
-export const demoProducts = [
+const baseProducts = [
   {
     "id": "demo-1",
     "name": "Camiseta de algodão",
@@ -700,3 +700,7 @@ export const demoProducts = [
     "stock": 0
   }
 ];
+
+const jeans = ["slim azul","reta azul escuro","wide leg","skinny preta","relaxed azul"].map((style,i)=>({id:"jeans-"+i,name:"Calça jeans "+style,description:"Denim; moda casual; produto fictício",price:129.9+i*10,stock:12+i}));
+const variants=["clássico","premium","compacto","essencial","especial"];
+export const demoProducts = [...baseProducts.slice(0,95),...jeans].flatMap(p=>variants.map((v,i)=>({...p,id:p.id+"-"+i,name:p.name+" — "+v,price:Math.round((p.price+i*10)*100)/100,stock:p.stock===0?0:p.stock+i})));
