@@ -74,48 +74,31 @@ export function financeInput(day, revenue, cost) {
   return { day, revenue, cost };
 }
 export function localAnalysis(text, intent, products) {
-  const tokens = text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((t) => t.length > 3);
-  const found = products.filter(
-    (p) =>
-      p.stock > 0 &&
-      tokens.some((t) =>
-        (p.name + " " + p.description)
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase()
-          .includes(t),
-      ),
-  );
-  if (!found.length)
-    return {
-      status: "no_match",
-      simulation: true,
-      message:
-        "Nenhum produto fictício corresponde ao texto. Cadastre um produto relacionado no Catálogo.",
-    };
+  const normalize = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const q = normalize(text);
+  const stop = new Set("achei interessante essa esse isso quero comprar estou pesquisando para uma umas com mais muito colecao produto produtos gostaria preciso buscar procurando".split(" "));
+  const tokens = q.split(/\W+/).filter(t => t.length > 3 && !stop.has(t));
+  const words = (v) => new Set(normalize(v).split(/\W+/));
+  const groups = [["verao","praia","calor"],["academia","corrida","treino","fitness"],["trabalho","escritorio","social"],["frio","inverno","agasalho"],["viagem","turismo","bagagem"],["jardim","plantas","jardinagem"]];
+  const expanded = groups.filter(g => g.some(t => words(q).has(t))).flat();
+  const budgetMatch = q.match(/(?:ate|no maximo|limite de)\s*(?:r\$\s*)?(\d+(?:\.\d{3})*(?:,\d{1,2})?)(?![\d.,])/);
+  const budget = budgetMatch ? Number(budgetMatch[1].replace(/\./g,"").replace(",",".")) : null;
+  const inferred = /\b(nao quero comprar|nao vou comprar|sem interesse)\b/.test(q) ? "curiosidade" : /\b(comprar|adquirir|encomendar)\b/.test(q) ? "compra" : /\b(pesquisando|pesquisar|comparar|procurando|buscando)\b/.test(q) ? "pesquisa" : "curiosidade";
+  const chosen = intent === "auto" ? inferred : intent;
+  const found = products.filter(p => Number.isFinite(+p.price) && +p.price >= 0 && p.stock > 0 && (budget === null || +p.price <= budget)).map(p => {
+    const name = words(p.name), all = words(p.name+" "+p.description);
+    const direct = tokens.filter(t => all.has(t));
+    const context = expanded.filter(t => all.has(t));
+    return {p, score: direct.reduce((s,t)=>s+(name.has(t)?5:2),0)+context.length, reason: [...new Set([...direct,...context])].join(", ")};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score || a.p.price-b.p.price).slice(0,3);
+  if (!found.length) return {status:"no_match",simulation:true,intent_observed:chosen,message:"Nenhum produto fictício compatível com o texto, orçamento e estoque."};
   return {
-    status: "pending_human_approval",
-    simulation: true,
-    intent_observed: intent,
-    lead_score: { compra: 90, pesquisa: 65, curiosidade: 25 }[intent],
-    generation_model: "Regras locais; Gemini não foi chamado",
-    provenance: { source: "simulação local" },
-    catalog_snapshot: found.map((p) => ({ ...p })),
-    offer: {
-      message:
-        "SIMULAÇÃO: " +
-        found
-          .map(
-            (p) =>
-              p.name + " — R$ " + Number(p.price).toFixed(2).replace(".", ","),
-          )
-          .join("; "),
-    },
+    status:"pending_human_approval", simulation:true, intent_observed:chosen,
+    lead_score:{compra:90,pesquisa:65,curiosidade:25}[chosen],
+    generation_model:"Regras locais contextuais; Gemini não foi chamado",
+    provenance:{source:"simulação local"}, budget,
+    catalog_snapshot:found.map(x=>({...x.p})),
+    offer:{message:"SIMULAÇÃO: "+found.map(({p,reason})=>p.name+" — R$ "+Number(p.price).toFixed(2).replace(".",",")+" (associação: "+reason+")").join("; ")}
   };
 }
 export function checkLocalReview(item, products, consents) {
