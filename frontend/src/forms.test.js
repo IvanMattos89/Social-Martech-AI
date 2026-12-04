@@ -24,9 +24,9 @@ test('demo analysis and review never manufacture unmatched products or bypass re
 test('CSV preserves quoting and neutralizes formula prefixes',()=>{const result=csv([['=1+1','a"b',null,99]]);assert.ok(result.startsWith('\ufeff'));assert.ok(result.includes("'=1+1"));assert.ok(result.includes('a""b'));});
 
 import {demoProducts} from './demoCatalog.js';
-test('100 unique synthetic products and summer context',()=>{
- assert.equal(demoProducts.length,100);
- assert.equal(new Set(demoProducts.map(p=>p.id)).size,100);
+test('500 unique synthetic products and summer context',()=>{
+ assert.equal(demoProducts.length,500);
+ assert.equal(new Set(demoProducts.map(p=>p.id)).size,500);
  const r=localAnalysis('Achei interessante essa coleção de verão','auto',demoProducts);
  assert.equal(r.status,'pending_human_approval');assert.equal(r.intent_observed,'curiosidade');
  assert.ok(r.catalog_snapshot.every(p=>p.description.includes('Moda verão')));
@@ -38,4 +38,13 @@ test('automatic intent, budget and stock',()=>{
  assert.ok(r.catalog_snapshot.every(p=>p.price<=100 && p.stock>0));
  assert.equal(localAnalysis('camiseta até R$ 1','auto',demoProducts).status,'no_match');
  assert.equal(localAnalysis('Estou pesquisando calça','auto',demoProducts).intent_observed,'pesquisa');
+});
+
+test('jeans never silently substitutes chino',()=>{
+ const r=localAnalysis('quero comprar uma calça jeans','auto',demoProducts);
+ assert.equal(r.intent_observed,'compra');assert.equal(r.lead_score,90);
+ assert.equal(r.status,'pending_human_approval');
+ assert.ok(r.catalog_snapshot.every(p=>p.name.includes('jeans')));
+ assert.equal(localAnalysis('calça jeans','auto',demoProducts.filter(p=>p.name.includes('chino'))).status,'no_match');
+ assert.equal(localAnalysis('calça jeans até R$ 10','auto',demoProducts).status,'no_match');
 });
