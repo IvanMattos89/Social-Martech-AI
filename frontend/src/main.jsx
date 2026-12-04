@@ -74,7 +74,7 @@ function App() {
     [consent, AC] = S(false),
     [cid, ID] = S(""),
     [text, TX] = S(""),
-    [intent, IN] = S("pesquisa"),
+    [intent, IN] = S("auto"),
     [result, R] = S(null);
   const [capabilities, CAP] = S(null);
   const [globalSearch, setGlobalSearch] = S("");
