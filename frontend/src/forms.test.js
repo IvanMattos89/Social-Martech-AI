@@ -22,3 +22,20 @@ test('demo analysis and review never manufacture unmatched products or bypass re
  assert.throws(()=>checkLocalReview(item,[{...products[0],stock:0}],consents));assert.throws(()=>checkLocalReview(item,products,[{...consents[0],revoked_at:'now'}]));
 });
 test('CSV preserves quoting and neutralizes formula prefixes',()=>{const result=csv([['=1+1','a"b',null,99]]);assert.ok(result.startsWith('\ufeff'));assert.ok(result.includes("'=1+1"));assert.ok(result.includes('a""b'));});
+
+import {demoProducts} from './demoCatalog.js';
+test('100 unique synthetic products and summer context',()=>{
+ assert.equal(demoProducts.length,100);
+ assert.equal(new Set(demoProducts.map(p=>p.id)).size,100);
+ const r=localAnalysis('Achei interessante essa coleção de verão','auto',demoProducts);
+ assert.equal(r.status,'pending_human_approval');assert.equal(r.intent_observed,'curiosidade');
+ assert.ok(r.catalog_snapshot.every(p=>p.description.includes('Moda verão')));
+ assert.ok(r.offer.message.includes('associação'));
+});
+test('automatic intent, budget and stock',()=>{
+ const r=localAnalysis('Quero comprar camiseta até R$ 100','auto',demoProducts);
+ assert.equal(r.intent_observed,'compra');assert.ok(r.catalog_snapshot.length<=3);
+ assert.ok(r.catalog_snapshot.every(p=>p.price<=100 && p.stock>0));
+ assert.equal(localAnalysis('camiseta até R$ 1','auto',demoProducts).status,'no_match');
+ assert.equal(localAnalysis('Estou pesquisando calça','auto',demoProducts).intent_observed,'pesquisa');
+});
