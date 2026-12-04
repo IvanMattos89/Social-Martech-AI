@@ -11,6 +11,7 @@ import {
 } from "./api.js";
 import "./style.css";
 import BI from "./BI.jsx";
+import { demoProducts } from "./demoCatalog.js";
 
 import { Session } from "./session.js";
 import Recommendations from "./Recommendations.jsx";
@@ -39,22 +40,6 @@ const tabs = [
 ];
 const money = (n) =>
   Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const demoProducts = [
-  {
-    id: "p1",
-    name: "Camiseta masculina básica",
-    price: 99,
-    stock: 20,
-    description: "Algodão para moda masculina casual; exemplo fictício",
-  },
-  {
-    id: "p2",
-    name: "Calça chino masculina",
-    price: 197,
-    stock: 50,
-    description: "Sarja para uso casual; exemplo fictício",
-  },
-];
 const demoLeads = [
   { id: "l1", score: 90, stage: "novo" },
   { id: "l2", score: 65, stage: "qualificado" },
@@ -879,7 +864,7 @@ function App() {
                     value={intent}
                     onChange={(e) => IN(e.target.value)}
                   >
-                    {(demo ? ["curiosidade", "pesquisa", "compra"] : ["curiosidade", "pesquisa", "compra", "auto"]).map((x) => (
+                    {(["curiosidade", "pesquisa", "compra", "auto"]).map((x) => (
                       <option key={x}>{x}</option>
                     ))}
                   </select>
@@ -909,7 +894,7 @@ function App() {
                             throw Error(
                               "Selecione uma autorização fictícia ativa.",
                             );
-                          const r = localAnalysis(text, intent === "auto" ? "curiosidade" : intent, products);
+                          const r = localAnalysis(text, intent, products);
                           R(r);
                           if (r.status === "pending_human_approval") {
                             const id = crypto.randomUUID();
