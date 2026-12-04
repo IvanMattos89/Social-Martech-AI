@@ -31,9 +31,10 @@ export default function Recommendations({ history, reviews, onReview }) {
               Pontuação por regra: {result.lead_score ?? "Não registrada"}
             </p>
             {(result.catalog_snapshot || []).map((p) => (
-              <p key={p.id}>
-                {p.name} · R$ {p.price} · {p.description}
-              </p>
+              <div key={p.id} className="flex gap-3 items-center">
+                {typeof p.image_url === "string" && /^https:\/\//i.test(p.image_url) && <img src={p.image_url} alt={p.name} loading="lazy" referrerPolicy="no-referrer" className="w-20 h-20 object-contain" onError={e=>{e.currentTarget.hidden=true;}} />}
+                <p>{p.name} · R$ {p.price} · {p.description}</p>
+              </div>
             ))}
             <p className="muted">
               Origem: {result.provenance?.source || "Registro legado"} · Modelo:{" "}
