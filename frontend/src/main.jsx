@@ -27,6 +27,7 @@ import {
   checkLocalReview,
 } from "./forms.js";
 
+const publicDemo = import.meta.env.MODE === 'pages';
 const tabs = [
   "Visão geral",
   "Monitor social",
@@ -148,6 +149,7 @@ function App() {
     MS("");
   };
   const login = async (signup) => {
+    if (publicDemo) throw Error('Demonstração pública: login real indisponível.');
     const x = await api(
       "/auth/v1/" + (signup ? "signup" : "token?grant_type=password"),
       "POST",
@@ -206,11 +208,13 @@ function App() {
     await load();
   };
   E(() => {
+    if (publicDemo) { PL(["Instagram","Facebook","YouTube","Threads","Bluesky"]); return; }
     request("/api/platforms")
       .then((x) => PL(x.platforms))
       .catch(() => N("Backend indisponível"));
   }, []);
   E(() => {
+    if (publicDemo) { CAP({gemini:false,database:false,writer:false,monitor:false,collection:false}); return; }
     request("/api/capabilities")
       .then(CAP)
       .catch(() => {});
@@ -414,9 +418,10 @@ function App() {
                   </p>
                 )}
                 <label>
-                  Segredo operacional
+                  {publicDemo ? "Conexão real indisponível na demonstração pública" : "Segredo operacional"}
                   <input
                     type="password"
+                    disabled={publicDemo}
                     value={monitorSecret}
                     onChange={(e) => MS(e.target.value)}
                   />
@@ -807,7 +812,7 @@ function App() {
                         className="secondary"
                         onClick={() => T("Configurações")}
                       >
-                        Entrar para usar Gemini real
+                        {publicDemo ? "Ver limitações da demonstração" : "Entrar para usar Gemini real"}
                       </button>
                     </>
                   ) : (
@@ -1022,7 +1027,7 @@ function App() {
               <div className="panel space-y-3 max-w-xl">
                 <h2>Conexões do backend</h2>
                 <p>
-                  Credenciais são configuradas no arquivo .env local.
+                  {publicDemo ? "Demonstração pública: não informe credenciais reais." : "Credenciais são configuradas no arquivo .env local."}
                   “Configurado” indica presença da configuração; a conexão
                   precisa ser testada com o serviço.
                 </p>
@@ -1046,7 +1051,7 @@ function App() {
                   <input
                     value={config.url}
                     onChange={(e) => C({ ...config, url: e.target.value })}
-                    disabled={!!token}
+                    disabled={publicDemo || !!token}
                   />
                 </label>
                 <label>
@@ -1054,7 +1059,7 @@ function App() {
                   <input
                     value={config.key}
                     onChange={(e) => C({ ...config, key: e.target.value })}
-                    disabled={!!token}
+                    disabled={publicDemo || !!token}
                   />
                 </label>
                 <label>
@@ -1075,13 +1080,13 @@ function App() {
                 </label>
                 <div className="flex gap-2">
                   <button
-                    disabled={!!token}
+                    disabled={publicDemo || !!token}
                     onClick={() => act(() => login(false))}
                   >
                     Entrar
                   </button>
                   <button
-                    disabled={!!token}
+                    disabled={publicDemo || !!token}
                     onClick={() => act(() => login(true))}
                   >
                     Cadastrar
