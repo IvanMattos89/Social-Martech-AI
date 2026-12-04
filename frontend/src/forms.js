@@ -85,8 +85,11 @@ export function localAnalysis(text, intent, products) {
   const budget = budgetMatch ? Number(budgetMatch[1].replace(/\./g,"").replace(",",".")) : null;
   const inferred = /\b(nao quero comprar|nao vou comprar|sem interesse)\b/.test(q) ? "curiosidade" : /\b(comprar|adquirir|encomendar)\b/.test(q) ? "compra" : /\b(pesquisando|pesquisar|comparar|procurando|buscando)\b/.test(q) ? "pesquisa" : "curiosidade";
   const chosen = intent === "auto" ? inferred : intent;
+  const specific = ["jeans","chino","linho","algodao","bluetooth","denim","sarja","alfaiataria"].filter(t=>words(q).has(t));
+  const types = ["calca","camiseta","camisa","bermuda","fone","vestido","tenis","sapato","mochila"].filter(t=>words(q).has(t));
   const found = products.filter(p => Number.isFinite(+p.price) && +p.price >= 0 && p.stock > 0 && (budget === null || +p.price <= budget)).map(p => {
     const name = words(p.name), all = words(p.name+" "+p.description);
+    if (!specific.every(t=>all.has(t)) || (types.length && !types.some(t=>name.has(t)))) return {p,score:0,reason:""};
     const direct = tokens.filter(t => all.has(t));
     const context = expanded.filter(t => all.has(t));
     return {p, score: direct.reduce((s,t)=>s+(name.has(t)?5:2),0)+context.length, reason: [...new Set([...direct,...context])].join(", ")};
