@@ -1,7 +1,7 @@
 const baseProducts = [
   {
     "id": "demo-1",
-    "name": "Camiseta de algodão",
+    "name": "Camiseta masculina de algodão",
     "description": "Moda verão; verão praia calor roupas leves; produto fictício",
     "price": 99,
     "stock": 10
@@ -702,5 +702,7 @@ const baseProducts = [
 ];
 
 const jeans = ["slim azul","reta azul escuro","wide leg","skinny preta","relaxed azul"].map((style,i)=>({id:"jeans-"+i,name:"Calça jeans "+style,description:"Denim; moda casual; produto fictício",price:129.9+i*10,stock:12+i}));
+// Explicit merchandising metadata for synthetic products, never inferred about people.
+const menswear = new Set(['demo-1','demo-2','demo-3','demo-4','demo-5','demo-11','demo-12','demo-13','demo-17']);
 const variants=["clássico","premium","compacto","essencial","especial"];
-export const demoProducts = [...baseProducts.slice(0,95),...jeans].flatMap(p=>variants.map((v,i)=>({...p,id:p.id+"-"+i,name:p.name+" — "+v,price:Math.round((p.price+i*10)*100)/100,stock:p.stock===0?0:p.stock+i})));
+export const demoProducts = [...baseProducts.slice(0,95),...jeans].map(p=>menswear.has(p.id) || p.id.startsWith("jeans-") ? {...p,description:p.description+"; roupa roupas vestuario masculino masculina"} : p).flatMap(p=>variants.map((v,i)=>({...p,id:p.id+"-"+i,name:p.name+" — "+v,price:Math.round((p.price+i*10)*100)/100,stock:p.stock===0?0:p.stock+i})));

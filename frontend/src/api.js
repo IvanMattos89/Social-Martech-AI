@@ -53,6 +53,10 @@ export async function request(url, opts = {}) {
   }
   if (!r.ok) {
     const message = data?.message || data?.error || "";
+    if (r.status === 429)
+      throw Error(
+        "Limite temporário de consultas. Aguarde um minuto e tente novamente.",
+      );
     if (message.includes("Catálogo alterado"))
       throw Error(
         "O produto mudou ou ficou indisponível. Execute uma nova análise.",

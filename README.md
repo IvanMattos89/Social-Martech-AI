@@ -35,6 +35,10 @@ Instalação: siga MELHORIAS.md para a migração adicional e SM_WRITE_SECRET. N
 | 0.9 | Segurança | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v0.9) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v0.9.0) |
 | 1.0-rc1 | Docker e CI | [Branch](https://github.com/IvanMattos89/Social-Martech-AI/tree/historico/v1.0-rc1) · [Tag](https://github.com/IvanMattos89/Social-Martech-AI/tree/v1.0.0-rc.1) |
 
+## Monitor social com fontes reais
+
+Abra `/dashboard/?view=monitor`: pesquisa pública de Mastodon por hashtag e Google Notícias RSS, sem token. A consulta inicia automaticamente, separa posts e notícias, mostra links/datas, exporta CSV e atualiza a cada cinco minutos enquanto a tela permanece aberta. Instagram e demais conectores privados continuam exigindo credenciais. Veja as limitações e evidências em [MELHORIAS.md](MELHORIAS.md).
+
 ## Painel e conexões atuais
 
 A interface foi ajustada à referência visual e recebeu validação dos campos, demonstração funcional e pesquisa pública de moda masculina. Configurações carrega automaticamente a URL e a chave publishable do backend. O modelo de geração padrão passou a `gemini-3.5-flash-lite`; a chave Gemini fica apenas no `.env` do servidor. Consulte as evidências e os requisitos em [MELHORIAS.md](MELHORIAS.md).

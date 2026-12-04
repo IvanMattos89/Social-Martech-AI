@@ -18,6 +18,8 @@ import Recommendations from "./Recommendations.jsx";
 import Dashboard from "./Dashboard.jsx";
 import AssistantRail from "./AssistantRail.jsx";
 import MarketResearch from "./MarketResearch.jsx";
+import SocialMonitor from "./SocialMonitor.jsx";
+import InstagramConnect from "./InstagramConnect.jsx";
 import {
   productInput,
   companyInput,
@@ -47,7 +49,11 @@ const demoLeads = [
 ];
 
 function App() {
-  const [tab, T] = S(tabs[0]),
+  const [tab, T] = S(() =>
+      new URLSearchParams(window.location.search).get("view") === "monitor"
+        ? tabs[1]
+        : tabs[0],
+    ),
     [demo, D] = S(true),
     [config, C] = S({ url: "", key: "" }),
     [token, K] = S(""),
@@ -223,6 +229,7 @@ function App() {
   }, []);
   E(() => () => session.current?.clear(), []);
   const m = metrics(products, leads, history);
+  const publicView = tab === tabs[1] || tab === tabs[8];
   const save = async () => {
     const row = productInput(form);
     if (demo) {
@@ -306,9 +313,20 @@ function App() {
         <span aria-hidden="true">✧</span>
         <p>
           <b>SocialMatch Insights:</b>{" "}
-          {demo ? "Ambiente de demonstração" : "Empresa conectada"} ·{" "}
-          <strong>{m.products}</strong> produtos · <strong>{m.leads}</strong>{" "}
-          leads · <strong>{m.history}</strong> recomendações
+          {publicView ? (
+            tab === tabs[1] ? (
+              "Pesquisa pública ao vivo · Mastodon e notícias"
+            ) : (
+              "Referências públicas de produtos"
+            )
+          ) : (
+            <>
+              {demo ? "Ambiente de demonstração" : "Empresa conectada"} ·{" "}
+              <strong>{m.products}</strong> produtos ·{" "}
+              <strong>{m.leads}</strong> leads · <strong>{m.history}</strong>{" "}
+              recomendações
+            </>
+          )}
         </p>
         <span className="insight-state">
           {capabilities?.gemini ? "Gemini configurado" : "Configuração inicial"}
@@ -323,7 +341,13 @@ function App() {
             </div>
             <div className="flex gap-2 items-center">
               <span className="text-teal-300 text-sm">
-                {demo ? "DEMONSTRAÇÃO" : "CONECTADO"}
+                {publicView
+                  ? tab === tabs[1]
+                    ? "FONTES PÚBLICAS REAIS"
+                    : "REFERÊNCIAS PÚBLICAS"
+                  : demo
+                    ? "DEMONSTRAÇÃO"
+                    : "CONECTADO"}
               </span>
               {!demo && (
                 <select
@@ -356,8 +380,11 @@ function App() {
           {demo && (
             <div className="environment-note">
               <p>
-                Modo demonstração: alterações e testes usam dados fictícios em
-                memória e são apagados ao recarregar. Gemini não é chamado.
+                {publicView
+                  ? tab === tabs[1]
+                    ? "Esta tela consulta publicações reais e notícias, sem login ou token. CRM e catálogo continuam em demonstração até você entrar."
+                    : "Esta tela reúne referências públicas de produtos, separadas do estoque e do CRM fictícios."
+                  : "Modo demonstração: alterações e testes usam dados fictícios em memória e são apagados ao recarregar. Gemini não é chamado."}
               </p>
               <button className="secondary" onClick={() => T(tabs[8])}>
                 Ver pesquisa real de moda masculina
@@ -392,11 +419,6 @@ function App() {
             )}
             {tab === tabs[1] && (
               <>
-                <p className="panel">
-                  As APIs sociais precisam de credenciais no backend e segredo
-                  operacional. Para dados públicos já pesquisados, abra Pesquisa
-                  de mercado.
-                </p>
                 <section className="panel space-y-3">
                   <h2>Oportunidades comerciais</h2>
                   <p>{demo ? "Demonstração fictícia" : "Recomendações da empresa selecionada"} · {history.length} registros · {leads.length} leads</p>
@@ -408,75 +430,89 @@ function App() {
                   ))}
                   <button onClick={() => T(tabs[5])}>Analisar interação autorizada</button>
                 </section>
-                {capabilities?.monitor === false && (
-                  <p role="status">
-                    Segredo do monitor ainda não configurado no servidor.
+                <SocialMonitor />
+                <details className="panel space-y-3">
+                  <summary>
+                    Conectores com credenciais (Instagram, Facebook e outras
+                    redes)
+                  </summary>
+                  <p className="panel">
+                    Estes conectores precisam de credenciais no backend e
+                    segredo operacional. A pesquisa pública acima não depende
+                    dessas chaves. Testar um endpoint de conta não equivale a
+                    monitorar perfis ou buscar publicações em toda a rede.
                   </p>
-                )}
-                <label>
-                  Segredo operacional
-                  <input
-                    type="password"
-                    value={monitorSecret}
-                    onChange={(e) => MS(e.target.value)}
-                  />
-                </label>
-                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
-                  {platforms.map((p) => (
-                    <div className="panel space-y-3" key={p}>
-                      <h2>{p}</h2>
-                      <p className="muted">
-                        {social[p]?.detail || "Não verificado"}
-                      </p>
-                      <div className="flex gap-2">
-                        <button
-                          disabled={
-                            monitorSecret.length < 32 ||
-                            capabilities?.monitor === false
-                          }
-                          onClick={() =>
-                            act(async () => {
-                              const x = await send(
-                                "check",
-                                { platform: p },
-                                monitorSecret,
-                              );
-                              SO((old) => ({ ...old, [p]: x }));
-                            })
-                          }
-                        >
-                          Testar API
-                        </button>
-                        <button
-                          className="secondary"
-                          disabled={
-                            monitorSecret.length < 32 ||
-                            capabilities?.monitor === false ||
-                            capabilities?.collection === false
-                          }
-                          onClick={() =>
-                            act(async () => {
-                              const x = await send(
-                                "aggregate",
-                                { platform: p },
-                                monitorSecret,
-                              );
-                              SO((old) => ({ ...old, [p]: x }));
-                            })
-                          }
-                        >
-                          Coletar
-                        </button>
+                  {capabilities?.monitor === false && (
+                    <p role="status">
+                      Segredo do monitor ainda não configurado no servidor.
+                    </p>
+                  )}
+                  <label>
+                    Segredo operacional
+                    <input
+                      type="password"
+                      value={monitorSecret}
+                      onChange={(e) => MS(e.target.value)}
+                    />
+                  </label>
+                  <InstagramConnect secret={monitorSecret} />
+                  <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    {platforms.map((p) => (
+                      <div className="panel space-y-3" key={p}>
+                        <h2>{p}</h2>
+                        <p className="muted">
+                          {social[p]?.detail || "Não verificado"}
+                        </p>
+                        <div className="flex gap-2">
+                          <button
+                            disabled={
+                              monitorSecret.length < 32 ||
+                              capabilities?.monitor === false
+                            }
+                            onClick={() =>
+                              act(async () => {
+                                const x = await send(
+                                  "check",
+                                  { platform: p },
+                                  monitorSecret,
+                                );
+                                SO((old) => ({ ...old, [p]: x }));
+                              })
+                            }
+                          >
+                            Testar API
+                          </button>
+                          <button
+                            className="secondary"
+                            disabled={
+                              monitorSecret.length < 32 ||
+                              capabilities?.monitor === false ||
+                              capabilities?.collection === false
+                            }
+                            onClick={() =>
+                              act(async () => {
+                                const x = await send(
+                                  "aggregate",
+                                  { platform: p },
+                                  monitorSecret,
+                                );
+                                SO((old) => ({ ...old, [p]: x }));
+                              })
+                            }
+                          >
+                            Coletar
+                          </button>
+                        </div>
+                        {social[p]?.topics &&
+                          Object.entries(social[p].topics).map(([k, v]) => (
+                            <p key={k} className="muted">
+                              {k}: {v}
+                            </p>
+                          ))}
                       </div>
-                      {social[p]?.topics &&
-                        Object.entries(social[p].topics).map(([k, v]) => (
-                          <p key={k} className="muted">
-                            {k}: {v}
-                          </p>
-                        ))}
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                </details>
               </>
             )}
             {tab === tabs[2] && (
@@ -1154,9 +1190,11 @@ function App() {
           </fieldset>
           <footer className="muted">
             SocialMatch AI ·{" "}
-            {demo
-              ? "Dados fictícios; nenhuma oferta enviada."
-              : "Dados da empresa selecionada; nenhuma oferta enviada automaticamente."}
+            {publicView
+              ? "Pesquisa de fontes públicas; nenhum autor é cadastrado como lead."
+              : demo
+                ? "Dados fictícios; nenhuma oferta enviada."
+                : "Dados da empresa selecionada; nenhuma oferta enviada automaticamente."}
           </footer>
         </main>
         <AssistantRail navigate={T} capabilities={capabilities} />

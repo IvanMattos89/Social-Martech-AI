@@ -17,7 +17,10 @@ export default function AssistantRail({ navigate, capabilities }) {
       .toLowerCase();
     let target = null,
       answer;
-    if (/moda|mercado|pesquis/.test(normalized)) {
+    if (/monitor|rede.?social|publicac|noticia/.test(normalized)) {
+      target='Monitor social';
+      answer='O monitor consulta publicações públicas do Mastodon e notícias, com filtros e exportação CSV, sem tokens. Instagram e Facebook ficam nos conectores com credenciais.';
+    } else if (/moda|mercado|pesquis/.test(normalized)) {
       target = "Pesquisa de mercado";
       answer =
         "A pesquisa reúne 8 referências públicas de moda masculina, com fontes e ressalvas de preço.";
