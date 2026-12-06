@@ -3,7 +3,7 @@ begin;
 create schema if not exists sm_private;
 revoke all on schema sm_private from public, anon;
 grant usage on schema sm_private to authenticated;
-create table sm_private.backend_keys (
+create table if not exists sm_private.backend_keys (
  id boolean primary key default true check(id),
  secret_hash bytea not null check(octet_length(secret_hash)=32)
 );
@@ -11,14 +11,16 @@ alter table sm_private.backend_keys enable row level security;
 revoke all on sm_private.backend_keys from public, anon, authenticated;
 -- No default key: installation fails closed until the operator provisions a hash.
 
-alter table public.sm_recommendations add column request_id uuid;
-create unique index sm_recommendations_request on public.sm_recommendations(company_id,request_id);
+do $$ begin
+ if not exists (select 1 from information_schema.columns where table_schema='public' and table_name='sm_recommendations' and column_name='request_id') then alter table public.sm_recommendations add column request_id uuid; end if;
+end $$;
+create unique index if not exists sm_recommendations_request on public.sm_recommendations(company_id,request_id);
 revoke insert,update,delete on public.sm_recommendations from public,anon,authenticated;
 revoke insert,update,delete on public.sm_leads from public,anon,authenticated;
 grant update(stage) on public.sm_leads to authenticated;
-drop function public.sm_record_recommendation(uuid,uuid,integer,jsonb);
+drop function if exists public.sm_record_recommendation(uuid,uuid,integer,jsonb);
 
-create function sm_private.record_recommendation(p_company uuid,p_consent uuid,p_request uuid,p_result jsonb,p_write_secret text)
+create or replace function sm_private.record_recommendation(p_company uuid,p_consent uuid,p_request uuid,p_result jsonb,p_write_secret text)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  actor uuid := auth.uid(); previous public.sm_recommendations%rowtype;
@@ -65,14 +67,14 @@ begin
 end $$;
 revoke all on function sm_private.record_recommendation(uuid,uuid,uuid,jsonb,text) from public,anon;
 grant execute on function sm_private.record_recommendation(uuid,uuid,uuid,jsonb,text) to authenticated;
-create function public.sm_record_recommendation(p_company uuid,p_consent uuid,p_request uuid,p_result jsonb,p_write_secret text)
+create or replace function public.sm_record_recommendation(p_company uuid,p_consent uuid,p_request uuid,p_result jsonb,p_write_secret text)
 returns jsonb language sql security invoker set search_path='' as $$
  select sm_private.record_recommendation(p_company,p_consent,p_request,p_result,p_write_secret)
 $$;
 revoke all on function public.sm_record_recommendation(uuid,uuid,uuid,jsonb,text) from public,anon;
 grant execute on function public.sm_record_recommendation(uuid,uuid,uuid,jsonb,text) to authenticated;
 
-create table public.sm_reviews(
+create table if not exists public.sm_reviews(
  id uuid primary key default gen_random_uuid(), company_id uuid not null references public.sm_companies on delete cascade,
  recommendation_id uuid not null references public.sm_recommendations on delete cascade,
  decision text not null check(decision in ('approved','rejected')), reviewer_id uuid not null references auth.users,
@@ -81,9 +83,10 @@ create table public.sm_reviews(
 alter table public.sm_reviews enable row level security;
 revoke all on public.sm_reviews from public,anon,authenticated;
 grant select on public.sm_reviews to authenticated;
+drop policy if exists owner_read on public.sm_reviews;
 create policy owner_read on public.sm_reviews for select to authenticated using(company_id in(select id from public.sm_companies where owner_id=(select auth.uid())));
-create index on public.sm_reviews(company_id,created_at);
-create function sm_private.review_recommendation(p_company uuid,p_recommendation uuid,p_decision text)
+create index if not exists sm_reviews_company_created on public.sm_reviews(company_id,created_at);
+create or replace function sm_private.review_recommendation(p_company uuid,p_recommendation uuid,p_decision text)
 returns void language plpgsql security definer set search_path='' as $$
 declare rec public.sm_recommendations%rowtype; snapshot jsonb; product public.sm_products%rowtype;
 begin
@@ -104,12 +107,12 @@ begin
 end $$;
 revoke all on function sm_private.review_recommendation(uuid,uuid,text) from public,anon;
 grant execute on function sm_private.review_recommendation(uuid,uuid,text) to authenticated;
-create function public.sm_review_recommendation(p_company uuid,p_recommendation uuid,p_decision text)
+create or replace function public.sm_review_recommendation(p_company uuid,p_recommendation uuid,p_decision text)
 returns void language sql security invoker set search_path='' as $$ select sm_private.review_recommendation(p_company,p_recommendation,p_decision) $$;
 revoke all on function public.sm_review_recommendation(uuid,uuid,text) from public,anon;
 grant execute on function public.sm_review_recommendation(uuid,uuid,text) to authenticated;
 
-create table public.sm_stage_history(
+create table if not exists public.sm_stage_history(
  id uuid primary key default gen_random_uuid(), company_id uuid not null references public.sm_companies on delete cascade,
  lead_id uuid not null references public.sm_leads on delete cascade, old_stage text, new_stage text not null,
  actor_id uuid references auth.users, created_at timestamptz not null default now()
@@ -117,9 +120,10 @@ create table public.sm_stage_history(
 alter table public.sm_stage_history enable row level security;
 revoke all on public.sm_stage_history from public,anon,authenticated;
 grant select on public.sm_stage_history to authenticated;
+drop policy if exists owner_read on public.sm_stage_history;
 create policy owner_read on public.sm_stage_history for select to authenticated using(company_id in(select id from public.sm_companies where owner_id=(select auth.uid())));
-create index on public.sm_stage_history(company_id,created_at);
-create function sm_private.record_stage() returns trigger language plpgsql security definer set search_path='' as $$
+create index if not exists sm_stage_history_company_created on public.sm_stage_history(company_id,created_at);
+create or replace function sm_private.record_stage() returns trigger language plpgsql security definer set search_path='' as $$
 begin
  if auth.uid() is null or not exists(select 1 from public.sm_companies where id=new.company_id and owner_id=auth.uid()) then raise exception 'Empresa inacessível' using errcode='42501'; end if;
  if TG_OP='INSERT' then
@@ -130,5 +134,6 @@ begin
  return new;
 end $$;
 revoke all on function sm_private.record_stage() from public,anon,authenticated;
+drop trigger if exists sm_stage_changed on public.sm_leads;
 create trigger sm_stage_changed after insert or update on public.sm_leads for each row execute function sm_private.record_stage();
 commit;

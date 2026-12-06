@@ -1,4 +1,6 @@
 import unittest,ai
+from unittest.mock import patch
+from contextlib import contextmanager
 class Tests(unittest.TestCase):
  def setUp(self):self.data={'adult_confirmed':True,'consent':True,'text':'Quero correr','catalog':[{'id':'1','name':'Tênis','available':True}]}
  def test_block(self):self.data['consent']=False;self.assertEqual(ai.run(self.data,lambda *a:self.fail('called'))['status'],'blocked')
@@ -18,3 +20,12 @@ class Tests(unittest.TestCase):
   def model(role,state):calls.append(role);return next(outputs)
   result=ai.run(self.data,model)
   self.assertIn('R$ 99,90',result['offer']['message']);self.assertIn('Tênis',result['offer']['message']);self.assertEqual(len(calls),3)
+ def test_gemini_malformed_response_is_value_error_not_index_error(self):
+  import os
+  @contextmanager
+  def dummy(*a,**k):
+   yield object()
+  for payload in ({'candidates':[]},{'candidates':[{'content':{'parts':[{'text':'not json'}]}}]},{ }):
+   with patch.dict(os.environ,{'GEMINI_API_KEY':'test-key'}),patch('ai.hardening.open_request',dummy),patch('ai.hardening.read_json',return_value=payload):
+    with self.assertRaises(ValueError) as e:ai.gemini('role',{})
+    self.assertEqual(str(e.exception),'Resposta inválida do Gemini')

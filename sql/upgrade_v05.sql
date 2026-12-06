@@ -1,15 +1,21 @@
 begin;
 create extension if not exists vector with schema extensions;
-alter table public.sm_products add column description text not null default '', add column embedding extensions.vector(768), add column embedding_model text;
-create function public.sm_invalidate_embedding() returns trigger language plpgsql set search_path='' as $$ begin if new.name is distinct from old.name or new.description is distinct from old.description then new.embedding=null; new.embedding_model=null; end if; return new; end $$;
+do $$ begin
+ if not exists (select 1 from information_schema.columns where table_schema='public' and table_name='sm_products' and column_name='description') then alter table public.sm_products add column description text not null default ''; end if;
+ if not exists (select 1 from information_schema.columns where table_schema='public' and table_name='sm_products' and column_name='embedding') then alter table public.sm_products add column embedding extensions.vector(768); end if;
+ if not exists (select 1 from information_schema.columns where table_schema='public' and table_name='sm_products' and column_name='embedding_model') then alter table public.sm_products add column embedding_model text; end if;
+end $$;
+create or replace function public.sm_invalidate_embedding() returns trigger language plpgsql set search_path='' as $$ begin if new.name is distinct from old.name or new.description is distinct from old.description then new.embedding=null; new.embedding_model=null; end if; return new; end $$;
+drop trigger if exists sm_product_changed on public.sm_products;
 create trigger sm_product_changed before update on public.sm_products for each row execute function public.sm_invalidate_embedding();
-create function public.sm_search_products(p_company uuid,p_embedding extensions.vector(768),p_model text,p_limit integer default 8) returns table(id uuid,name text,description text,price numeric,stock integer,similarity double precision) language sql stable security invoker set search_path=public,extensions as $$ select p.id,p.name,p.description,p.price,p.stock,1-(p.embedding <=> p_embedding) from public.sm_products p where p.company_id=p_company and p.stock>0 and p.embedding is not null and p.embedding_model=p_model and 1-(p.embedding <=> p_embedding)>=0.35 order by p.embedding <=> p_embedding limit greatest(1,least(p_limit,20)) $$;
+create or replace function public.sm_search_products(p_company uuid,p_embedding extensions.vector(768),p_model text,p_limit integer default 8) returns table(id uuid,name text,description text,price numeric,stock integer,similarity double precision) language sql stable security invoker set search_path=public,extensions as $$ select p.id,p.name,p.description,p.price,p.stock,1-(p.embedding <=> p_embedding) from public.sm_products p where p.company_id=p_company and p.stock>0 and p.embedding is not null and p.embedding_model=p_model and 1-(p.embedding <=> p_embedding)>=0.35 order by p.embedding <=> p_embedding limit greatest(1,least(p_limit,20)) $$;
 revoke all on function public.sm_search_products(uuid,extensions.vector,text,integer) from public,anon;
 grant execute on function public.sm_search_products(uuid,extensions.vector,text,integer) to authenticated;
-create table public.sm_leads(id uuid primary key default gen_random_uuid(),company_id uuid not null references public.sm_companies on delete cascade,consent_id uuid not null,score integer not null check(score between 0 and 100),stage text not null default 'novo' check(stage in ('novo','qualificado','em_atendimento','convertido','perdido')),created_at timestamptz not null default now(),unique(company_id,consent_id),foreign key(company_id,consent_id) references public.sm_consents(company_id,id) on delete cascade);
-create index on public.sm_leads(company_id,stage);
+create table if not exists public.sm_leads(id uuid primary key default gen_random_uuid(),company_id uuid not null references public.sm_companies on delete cascade,consent_id uuid not null,score integer not null check(score between 0 and 100),stage text not null default 'novo' check(stage in ('novo','qualificado','em_atendimento','convertido','perdido')),created_at timestamptz not null default now(),unique(company_id,consent_id),foreign key(company_id,consent_id) references public.sm_consents(company_id,id) on delete cascade);
+create index if not exists sm_leads_company_stage on public.sm_leads(company_id,stage);
 alter table public.sm_leads enable row level security;
 revoke all on public.sm_leads from public,anon,authenticated;
 grant select,insert,update,delete on public.sm_leads to authenticated;
+drop policy if exists tenant_access on public.sm_leads;
 create policy tenant_access on public.sm_leads for all to authenticated using(company_id in(select id from public.sm_companies where owner_id=(select auth.uid()))) with check(company_id in(select id from public.sm_companies where owner_id=(select auth.uid())));
 commit;

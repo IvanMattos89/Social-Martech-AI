@@ -14,8 +14,8 @@ class Handler(server_v09.Handler):
   origin=self.headers.get('Origin')
   allowed=os.environ.get('PUBLIC_ORIGIN','http://localhost:8080')
   if origin and origin != allowed: return self.reply({'error':'Origin denied'},403)
-  # Gateway already checks origin; legacy handlers accept absent Origin.
-  if origin: del self.headers['Origin']
+  # PUBLIC_ORIGIN já está na allowlist central (hardening.origin_allowed),
+  # então o cabeçalho segue intacto para os handlers legados.
   return super().do_POST()
 def main():
  logging.basicConfig(level=logging.INFO)
