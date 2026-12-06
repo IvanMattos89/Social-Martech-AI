@@ -52,8 +52,13 @@ export default function MarketResearch() {
       <section className="panel space-y-3">
         <h2>Pesquisa real: {data.topic}</h2>
         <p>
-          Consulta em 02/12/2026 · {data.products.length} produtos · 3 lojas · 4
-          categorias
+          Consulta em{" "}
+          {new Date(data.consulted_on + "T00:00:00").toLocaleDateString(
+            "pt-BR",
+          )}{" "}
+          · {data.products.length} produtos ·{" "}
+          {new Set(data.products.map((p) => p.retailer)).size} lojas ·{" "}
+          {new Set(data.products.map((p) => p.category)).size} categorias
         </p>
         <p>{data.method}</p>
         <p>

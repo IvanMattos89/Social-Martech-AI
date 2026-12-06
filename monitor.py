@@ -1,8 +1,8 @@
 """Local durable scheduler and authenticated internal webhook. No raw events persisted."""
-import os, json, sqlite3, time, hmac, hashlib, threading, logging, uuid
+import os, json, sqlite3, time, hashlib, threading, logging, uuid
 from pathlib import Path
 from contextlib import contextmanager
-import app, rag, db
+import app, rag, db, hardening
 LOG=logging.getLogger('socialmatch.monitor')
 PLATFORMS=('Instagram','Facebook','YouTube','Threads','Bluesky')
 class Monitor:
@@ -66,6 +66,9 @@ class Monitor:
   try:
    result=self.runner({'company_id':company,'consent_id':consent,'text':text,'intent':intent,'request_id':eid},token)
    status=result.get('status','unknown')
+  except ValueError:
+   # Entrada/resposta inválida (ex.: Gemini malformado): não é falha de revisão.
+   status='unavailable'; result={'status':status}
   except Exception:
    status='failed_review_required'; result={'status':status}
   with self.connect() as c: c.execute('update events set status=? where id=?',(status,key))
@@ -74,7 +77,7 @@ class Monitor:
  def latest(self):
   with self.connect() as c: return {p:json.loads(r) for p,r in c.execute('select s.platform,s.result from snapshots s join (select platform,max(id) id from snapshots group by platform) x on s.id=x.id')}
 def valid_secret(value):
- secret=os.getenv('MONITOR_WEBHOOK_SECRET',''); return len(secret)>=32 and hmac.compare_digest(secret.encode('utf-8'),(value or '').encode('utf-8'))
+ return hardening.valid_secret(value)
 def schedule(m,stop,interval):
  while not stop.is_set():
   try: m.poll()

@@ -46,6 +46,8 @@ class Handler(server_v08.Handler):
   super().setup();self.connection.settimeout(20)
  def do_POST(self):
   if not hardening.origin_allowed(self.headers.get('Origin')):return self.reply({'error':'Origem inválida'},403)
+  if hardening.rate_limited(self.client_address[0]):
+   return self.reply({'error':'Limite temporário de consultas. Aguarde um minuto e tente novamente.'},429)
   if self.path=='/api/instagram/hashtags':
    if not monitor.valid_secret(self.headers.get('X-Monitor-Secret')):return self.reply({'error':'Acesso operacional necessário'},403)
    try:

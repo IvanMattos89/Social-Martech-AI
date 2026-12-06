@@ -477,6 +477,7 @@ function App() {
                                   monitorSecret,
                                 );
                                 SO((old) => ({ ...old, [p]: x }));
+                                MS("");
                               })
                             }
                           >
@@ -497,6 +498,7 @@ function App() {
                                   monitorSecret,
                                 );
                                 SO((old) => ({ ...old, [p]: x }));
+                                MS("");
                               })
                             }
                           >

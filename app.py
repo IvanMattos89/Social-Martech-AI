@@ -84,6 +84,10 @@ class Handler(SimpleHTTPRequestHandler):
   return super().do_GET()
  def do_POST(self):
   if not hardening.origin_allowed(self.headers.get('Origin')):return self.reply({'error':'Origem inválida'},403)
+  if hardening.rate_limited(self.client_address[0]):
+   return self.reply({'error':'Limite temporário de consultas. Aguarde um minuto e tente novamente.'},429)
+  if self.path in ('/api/ai','/api/check','/api/aggregate') and not hardening.valid_secret(self.headers.get('X-Monitor-Secret')):
+   return self.reply({'error':'Acesso operacional necessário'},403)
   if self.path in ('/api/rag','/api/index-product'):
    try:
     token=self.headers.get('Authorization','')

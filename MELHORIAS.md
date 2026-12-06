@@ -4,7 +4,7 @@
 
 Esta atualização exige mudança no banco e no backend em conjunto. Faça backup e valide em um projeto de homologação antes da promoção.
 
-1. Em banco novo, execute, nesta ordem: `sql/setup.sql`, `sql/upgrade_v05.sql`, `sql/upgrade_v08.sql`, `sql/upgrade_v09.sql`. Em banco existente, execute apenas os scripts ainda não aplicados.
+1. Em banco novo, execute, nesta ordem: `sql/setup.sql`, `sql/upgrade_v05.sql`, `sql/upgrade_v08.sql`, `sql/upgrade_v09.sql`, `sql/upgrade_v10.sql`. Em banco existente, execute apenas os scripts ainda não aplicados.
 2. Execute uma vez `supabase/migrations/20261203002012_integrity_and_review.sql`. O arquivo foi criado com a CLI Supabase. O histórico anterior continua nos scripts SQL; não execute `supabase db reset` ou `migration up` supondo que a pasta migrations contém uma instalação completa.
 3. Copie `.env.example` para `.env` somente se ainda não tiver um arquivo de configuração. Preencha Supabase e Gemini.
 4. Execute `python scripts/configure_writer.py`. O comando preserva uma chave existente válida ou gera `SM_WRITE_SECRET` no `.env`, e cria `private-writer-key.sql` com apenas seu hash SHA-256. Não publique `.env` nem reutilize o segredo do monitor.
@@ -95,7 +95,7 @@ O Monitor social agora abre diretamente por `/dashboard/?view=monitor` e consult
 - Cache apenas em memória por cinco minutos, com até 32 consultas; não há armazenamento de posts no SQLite ou Supabase. No máximo duas buscas simultâneas e 15 consultas por minuto por IP observado. Atrás de proxy, usuários podem compartilhar o mesmo limite. Os provedores podem aplicar limites adicionais.
 - Rede de saída limitada a news.google.com e mastodon.social; entrada não controla hosts remotos. Redirecionamentos não são seguidos, respostas têm limite de tamanho e timeout, HTML é convertido em texto e XML com DTD/entidades é rejeitado. Fontes e trechos são tratados como conteúdo não confiável, sem execução de instruções.
 
-Teste real realizado em 03/12/2026: o endpoint local retornou 72 URLs únicas, sendo 42 publicações sociais e 30 notícias; uma segunda consulta usou o cache. Esses números são evidência daquela coleta e podem mudar. Filtro social foi verificado no navegador com 42 resultados. Build React passou; 71 testes Python e 17 cenários Chromium passaram. Os testes automatizados usam dados simulados; a consulta descrita foi executada contra os serviços reais.
+Teste real realizado em 03/12/2026: o endpoint local retornou 72 URLs únicas, sendo 42 publicações sociais e 30 notícias; uma segunda consulta usou o cache. Esses números são evidência daquela coleta e podem mudar. Filtro social foi verificado no navegador com 42 resultados. Build React passou; na integração das fontes públicas, 71 testes Python e 17 cenários Chromium passaram (contagem da época; a base do PR #5 tem 84 testes Python). Os testes automatizados usam dados simulados; a consulta descrita foi executada contra os serviços reais.
 
 Instagram, Facebook, YouTube e outros conectores privados permanecem na seção expansível de credenciais. Eles exigem tokens, recursos e permissões do provedor; configurar Gemini/Supabase não os conecta. A busca pública do Bluesky retornou 403 no teste e não foi apresentada como fonte funcional desta entrega. Não houve tentativa de contornar bloqueios.
 

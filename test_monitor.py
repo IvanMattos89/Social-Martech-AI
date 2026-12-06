@@ -44,6 +44,10 @@ class TestMonitor(unittest.TestCase):
  def test_failure(self):
   self.m.runner=lambda *a:1/0
   with patch('monitor.rag.authorized',return_value=True):self.assertEqual(self.m.event(self.data,'token')['status'],'failed_review_required')
+ def test_malformed_model_response_is_unavailable_not_failed_review(self):
+  def boom(*a):raise ValueError('Resposta inválida do Gemini')
+  self.m.runner=boom
+  with patch('monitor.rag.authorized',return_value=True):self.assertEqual(self.m.event(self.data,'token')['status'],'unavailable')
  def test_reviewed_retry_requires_same_payload_and_is_not_automatic(self):
   self.m.runner=lambda *a:1/0
   with patch('monitor.rag.authorized',return_value=True):
