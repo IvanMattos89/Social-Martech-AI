@@ -1,6 +1,8 @@
 services:
   backend:
     build: .
+    # Segredos via env_file ficam visíveis em `docker inspect`. Para produção,
+    # prefira Docker secrets ou um cofre; o .env é aceitável só em homologação local.
     env_file: .env
     environment:
       MONITOR_DB: /data/monitor.sqlite3
@@ -12,6 +14,10 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cpus: '1.0'
+    mem_limit: 512M
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
   frontend:
@@ -22,6 +28,10 @@ services:
       backend:
         condition: service_healthy
     restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
+    cpus: '1.0'
+    mem_limit: 256M
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
 volumes:
