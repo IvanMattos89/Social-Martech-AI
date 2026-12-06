@@ -3,6 +3,7 @@ import os,threading,logging
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 import server_v08,monitor,db
+import hardening
 import instagram_oauth as instagram
 import urllib.parse
 from http.cookies import SimpleCookie
@@ -43,10 +44,8 @@ class Handler(server_v08.Handler):
   return super().do_GET()
  def setup(self):
   super().setup();self.connection.settimeout(20)
- def end_headers(self):
-  self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer');self.send_header('X-Frame-Options','DENY');super().end_headers()
  def do_POST(self):
-  if self.headers.get('Origin') not in (None,'http://127.0.0.1:8765','http://localhost:8765','http://127.0.0.1:5173','http://localhost:5173'):return self.reply({'error':'Origem inválida'},403)
+  if not hardening.origin_allowed(self.headers.get('Origin')):return self.reply({'error':'Origem inválida'},403)
   if self.path=='/api/instagram/hashtags':
    if not monitor.valid_secret(self.headers.get('X-Monitor-Secret')):return self.reply({'error':'Acesso operacional necessário'},403)
    try:

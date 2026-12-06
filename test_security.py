@@ -21,6 +21,23 @@ class Security(unittest.TestCase):
     e.exception.close()
    with urllib.request.urlopen(base+'/api/platforms') as r:self.assertEqual(r.status,200)
   finally:server.shutdown();server.server_close();t.join()
+ def test_security_headers_on_base_handler(self):
+  import app
+  server=ThreadingHTTPServer(('127.0.0.1',0),app.Handler);t=threading.Thread(target=server.serve_forever,daemon=True);t.start()
+  try:
+   with urllib.request.urlopen('http://127.0.0.1:'+str(server.server_port)+'/api/platforms') as r:
+    self.assertEqual(r.headers['X-Content-Type-Options'],'nosniff');self.assertEqual(r.headers['X-Frame-Options'],'DENY');self.assertEqual(r.headers['Referrer-Policy'],'no-referrer')
+  finally:server.shutdown();server.server_close();t.join()
+ def test_public_origin_is_accepted_without_header_mutation(self):
+  import os,app
+  server=ThreadingHTTPServer(('127.0.0.1',0),app.Handler);t=threading.Thread(target=server.serve_forever,daemon=True);t.start()
+  try:
+   with patch.dict(os.environ,{'PUBLIC_ORIGIN':'https://staging.example'}):
+    req=urllib.request.Request('http://127.0.0.1:'+str(server.server_port)+'/api/rag',data=b'{}',headers={'Origin':'https://staging.example'})
+    with self.assertRaises(urllib.error.HTTPError) as e:urllib.request.urlopen(req)
+    # 401 = origem aceita, falta o Bearer; 403 seria origem rejeitada.
+    self.assertEqual(e.exception.code,401);e.exception.close()
+  finally:server.shutdown();server.server_close();t.join()
  def test_client_config_only_exposes_publishable_values(self):
   import os,json
   server=ThreadingHTTPServer(('127.0.0.1',0),server_v09.Handler);t=threading.Thread(target=server.serve_forever,daemon=True);t.start()

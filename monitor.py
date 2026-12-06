@@ -34,8 +34,10 @@ class Monitor:
    for p in PLATFORMS:
     for attempt in range(3):
      try: r=self.collector(p,True)
-     except Exception: r={'status':'erro'}
-     if r.get('status')!='erro' or attempt==2: break
+     except Exception: r={'status':'erro','transient':True}
+     # Só erro transitório (429/5xx/conexão) merece retry; erro permanente
+     # (401/403/400) não muda na segunda tentativa e só gera ruído.
+     if r.get('status')!='erro' or not r.get('transient') or attempt==2: break
      time.sleep(2**attempt)
     safe={'status':r.get('status','erro'),'count':r.get('count',0),'topics':r.get('topics',{})}
     with self.connect() as c:
