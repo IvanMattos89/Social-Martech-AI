@@ -8,6 +8,16 @@ class TestMonitor(unittest.TestCase):
   self.m=monitor.Monitor(Path(self.tmp.name)/'db',lambda p,c:{'status':'ok','count':3,'topics':{'Moda':2},'raw':'private'},lambda d,t:{'status':'pending_human_approval'})
   self.data={k:str(uuid.uuid4()) for k in ('event_id','company_id','consent_id')};self.data['text']='Quero tênis'
  def test_poll(self):self.assertEqual(len(self.m.poll()),5)
+ def test_poll_does_not_retry_permanent_error(self):
+  calls=[]
+  self.m.collector=lambda p,c: calls.append(p) or {'status':'erro','transient':False}
+  self.m.poll();self.assertEqual(len(calls),5)
+ def test_poll_retries_transient_error(self):
+  calls=[]
+  self.m.collector=lambda p,c: calls.append(p) or {'status':'erro','transient':True}
+  with patch('monitor.time.sleep'):
+   self.m.poll()
+  self.assertEqual(len(calls),15)
  def test_connection_closed(self):
   with self.m.connect() as connection:
    connection.execute('select 1')
@@ -34,6 +44,10 @@ class TestMonitor(unittest.TestCase):
  def test_failure(self):
   self.m.runner=lambda *a:1/0
   with patch('monitor.rag.authorized',return_value=True):self.assertEqual(self.m.event(self.data,'token')['status'],'failed_review_required')
+ def test_malformed_model_response_is_unavailable_not_failed_review(self):
+  def boom(*a):raise ValueError('Resposta inválida do Gemini')
+  self.m.runner=boom
+  with patch('monitor.rag.authorized',return_value=True):self.assertEqual(self.m.event(self.data,'token')['status'],'unavailable')
  def test_reviewed_retry_requires_same_payload_and_is_not_automatic(self):
   self.m.runner=lambda *a:1/0
   with patch('monitor.rag.authorized',return_value=True):
