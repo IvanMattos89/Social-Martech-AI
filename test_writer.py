@@ -1,4 +1,6 @@
 import hashlib
+import os
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,6 +22,15 @@ class WriterSetup(unittest.TestCase):
             configure(env,sql)
             self.assertEqual(first,env.read_text(encoding='utf-8'))
             self.assertIn('EXISTING=preserved',first)
+
+    def test_env_file_is_owner_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env = Path(directory)/'.env'
+            sql = Path(directory)/'key.sql'
+            env.write_text('EXISTING=preserved\n', encoding='utf-8')
+            configure(env, sql)
+            self.assertEqual(stat.S_IMODE(os.stat(env).st_mode), 0o600)
+            self.assertIn('EXISTING=preserved', env.read_text(encoding='utf-8'))
 
     def test_duplicate_keys_and_same_output_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -59,10 +59,12 @@ def check(name,collect=False):
   if collect:
    items=texts(name,data);return {'status':'ok','count':len(items),'topics':aggregate(items),'detail':'Somente contagens agregadas; nenhum perfil armazenado.'}
   return {'status':'ok','detail':'Endpoint respondeu; não comprova autorização para outros recursos.'}
- except urllib.error.HTTPError as ex:return {'status':'erro','detail':f'HTTP {ex.code}: verificar credenciais, permissões e limites.'}
- except Exception:return {'status':'erro','detail':'Falha de conexão ou resposta inválida.'}
+ except urllib.error.HTTPError as ex:return {'status':'erro','transient':ex.code in (429,500,502,503,504),'detail':f'HTTP {ex.code}: verificar credenciais, permissões e limites.'}
+ except Exception:return {'status':'erro','transient':True,'detail':'Falha de conexão ou resposta inválida.'}
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT/'public'),**kw)
+ def end_headers(self):
+  self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer');self.send_header('X-Frame-Options','DENY');super().end_headers()
  def do_GET(self):
   if self.path.partition('?')[0]=='/api/social/search':
    try:
@@ -81,7 +83,11 @@ class Handler(SimpleHTTPRequestHandler):
   if self.path.startswith('/api/'):return self.reply({'error':'Rota inexistente'},404)
   return super().do_GET()
  def do_POST(self):
-  if self.headers.get('Origin') not in (None,'http://127.0.0.1:8765','http://localhost:8765','http://127.0.0.1:5173','http://localhost:5173'):return self.reply({'error':'Origem inválida'},403)
+  if not hardening.origin_allowed(self.headers.get('Origin')):return self.reply({'error':'Origem inválida'},403)
+  if hardening.rate_limited(self.client_address[0]):
+   return self.reply({'error':'Limite temporário de consultas. Aguarde um minuto e tente novamente.'},429)
+  if self.path in ('/api/ai','/api/check','/api/aggregate') and not hardening.valid_secret(self.headers.get('X-Monitor-Secret')):
+   return self.reply({'error':'Acesso operacional necessário'},403)
   if self.path in ('/api/rag','/api/index-product'):
    try:
     token=self.headers.get('Authorization','')

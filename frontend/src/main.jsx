@@ -447,6 +447,9 @@ function App() {
                       Segredo do monitor ainda não configurado no servidor.
                     </p>
                   )}
+                  {/* O segredo fica só em memória nesta sessão para testar
+                    vários conectores com uma única digitação; clear() o
+                    apaga ao sair/reiniciar. Não limpar após cada chamada. */}
                   <label>
                     Segredo operacional
                     <input

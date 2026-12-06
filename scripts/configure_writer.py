@@ -1,8 +1,22 @@
 """Provision a local write capability; emits only its hash, never the secret."""
 import argparse
 import hashlib
+import os
 import secrets
+import tempfile
 from pathlib import Path
+
+
+def _write_atomic(path, text, mode=None):
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + '.tmp-')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle: handle.write(text)
+        if mode is not None: os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except BaseException:
+        try: os.unlink(tmp)
+        except OSError: pass
+        raise
 
 
 def configure(env_path, sql_path):
@@ -16,7 +30,8 @@ def configure(env_path, sql_path):
     if len(secret) < 32:
         raise ValueError('SM_WRITE_SECRET deve ter pelo menos 32 caracteres')
     lines = [line for line in lines if line.partition('=')[0].strip() != 'SM_WRITE_SECRET']
-    env_path.write_text('\n'.join(lines + ['SM_WRITE_SECRET=' + secret]) + '\n', encoding='utf-8')
+    # .env contém segredo: escrita atômica, só o dono lê (0600).
+    _write_atomic(env_path, '\n'.join(lines + ['SM_WRITE_SECRET=' + secret]) + '\n', mode=0o600)
     digest = hashlib.sha256(secret.encode('utf-8')).hexdigest()
     sql_path.write_text(
         "-- Execute como administrador, após a migração de integridade. Não contém o segredo.\n"

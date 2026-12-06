@@ -37,4 +37,4 @@ O [run 47004319863](https://github.com/IvanMattos89/Social-Martech-AI/actions/ru
 
 ## Monitor público
 
-71 testes Python e 17 cenários de navegador passaram na integração das fontes públicas. Endpoint HTTP local testado com coleta real: 72 links únicos (42 sociais e 30 notícias), com deduplicação, datas e links; cache confirmado na segunda consulta. O navegador confirmou o filtro social com 42 itens. A coleta não depende de chaves e não cria leads. Limites, fontes e credenciais ainda necessárias estão em MELHORIAS.md.
+71 testes Python e 17 cenários de navegador passaram na integração das fontes públicas (contagem da época; a base do PR #5 tem 84 testes Python). Endpoint HTTP local testado com coleta real: 72 links únicos (42 sociais e 30 notícias), com deduplicação, datas e links; cache confirmado na segunda consulta. O navegador confirmou o filtro social com 42 itens. A coleta não depende de chaves e não cria leads. Limites, fontes e credenciais ainda necessárias estão em MELHORIAS.md.

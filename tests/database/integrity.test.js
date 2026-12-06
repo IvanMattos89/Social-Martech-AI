@@ -35,7 +35,7 @@ before(async()=>{
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     grant usage on schema auth,public,extensions to authenticated,anon;`);
-  for (const file of ['sql/setup.sql','sql/upgrade_v05.sql','sql/upgrade_v08.sql','sql/upgrade_v09.sql'])
+  for (const file of ['sql/setup.sql','sql/upgrade_v05.sql','sql/upgrade_v08.sql','sql/upgrade_v09.sql','sql/upgrade_v10.sql'])
     await pg.exec(await readFile(new URL(file,root),'utf8'));
   for (const file of (await readdir(new URL('supabase/migrations/',root))).filter(f=>f.endsWith('.sql')).sort())
     await pg.exec(await readFile(new URL('supabase/migrations/'+file,root),'utf8'));
@@ -65,6 +65,10 @@ test('owner cannot insert results, write scores or read backend secret',()=>asUs
   await fails(()=>pg.query('update public.sm_leads set score=100'),/permission denied/);
   await fails(()=>pg.query('select * from sm_private.backend_keys'),/permission denied/);
   await fails(()=>record(result,'wrong'),/Escrita exclusiva/);
+}));
+test('owner cannot delete a consent; the audit trail survives',()=>asUser(owner,async()=>{
+  await fails(()=>pg.query('delete from public.sm_consents'),/permission denied/);
+  assert.equal((await pg.query('select * from public.sm_consents')).rows.length,1);
 }));
 test('backend derives score and provenance, retries are idempotent, CRM changes are audited',()=>asUser(owner,async()=>{
   const saved=await record();
