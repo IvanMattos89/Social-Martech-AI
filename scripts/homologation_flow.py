@@ -28,7 +28,7 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT/'homologation-flow-results.json')
     args = parser.parse_args()
     allowed = {'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'GEMINI_API_KEY',
-               'GEMINI_MODEL', 'SM_WRITE_SECRET'}
+               'GEMINI_MODEL', 'AI_PROVIDER', 'MODEL_API_KEY', 'MUSE_MODEL', 'SM_WRITE_SECRET'}
     for line in args.env_file.read_text(encoding='utf-8').splitlines():
         if '=' in line and not line.lstrip().startswith('#'):
             key, value = line.split('=', 1)

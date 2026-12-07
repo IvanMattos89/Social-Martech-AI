@@ -6,7 +6,7 @@ Esta atualização exige mudança no banco e no backend em conjunto. Faça backu
 
 1. Em banco novo, execute, nesta ordem: `sql/setup.sql`, `sql/upgrade_v05.sql`, `sql/upgrade_v08.sql`, `sql/upgrade_v09.sql`, `sql/upgrade_v10.sql`, a migração de integridade e `sql/upgrade_v11.sql`. Em banco existente, execute apenas os scripts ainda não aplicados.
 2. Execute uma vez `supabase/migrations/20261203002012_integrity_and_review.sql`. O arquivo foi criado com a CLI Supabase. O histórico anterior continua nos scripts SQL; não execute `supabase db reset` ou `migration up` supondo que a pasta migrations contém uma instalação completa.
-3. Copie `.env.example` para `.env` somente se ainda não tiver um arquivo de configuração. Preencha Supabase e Gemini.
+3. Copie `.env.example` para `.env` somente se ainda não tiver um arquivo de configuração. Preencha Supabase e Gemini. Para usar o Muse como IA de geração, preencha também `AI_PROVIDER=muse` e `MODEL_API_KEY` (veja `docs/MUSE.md`); embeddings continuam no Gemini.
 4. Execute `python scripts/configure_writer.py`. O comando preserva uma chave existente válida ou gera `SM_WRITE_SECRET` no `.env`, e cria `private-writer-key.sql` com apenas seu hash SHA-256 com sal (upgrade_v11; chaves antigas sem sal continuam válidas). Não publique `.env` nem reutilize o segredo do monitor.
 5. Execute `private-writer-key.sql` como administrador no SQL Editor do projeto de homologação. O schema `sm_private` deve permanecer fora dos schemas expostos pela Data API. Não conceda acesso à tabela de chaves.
 6. Reinicie o backend com o mesmo `SM_WRITE_SECRET`. Para Docker, use `docker compose up -d --build --wait`. Para desenvolvimento, use `python server_v09.py` e, em frontend, `npm ci; npm run dev`.
