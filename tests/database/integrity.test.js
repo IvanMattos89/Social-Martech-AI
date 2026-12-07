@@ -35,10 +35,12 @@ before(async()=>{
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     grant usage on schema auth,public,extensions to authenticated,anon;`);
-  for (const file of ['sql/setup.sql','sql/upgrade_v05.sql','sql/upgrade_v08.sql','sql/upgrade_v09.sql'])
+  for (const file of ['sql/setup.sql','sql/upgrade_v05.sql','sql/upgrade_v08.sql','sql/upgrade_v09.sql','sql/upgrade_v10.sql'])
     await pg.exec(await readFile(new URL(file,root),'utf8'));
   for (const file of (await readdir(new URL('supabase/migrations/',root))).filter(f=>f.endsWith('.sql')).sort())
     await pg.exec(await readFile(new URL('supabase/migrations/'+file,root),'utf8'));
+  // upgrade_v11 roda depois da migração de integridade (usa sm_private).
+  await pg.exec(await readFile(new URL('sql/upgrade_v11.sql',root),'utf8'));
   await pg.query('insert into auth.users values($1),($2)',[owner,stranger]);
   await pg.query('insert into public.sm_companies(id,owner_id,name) values($1,$2,$3),($4,$5,$6)',[company,owner,'Empresa A',otherCompany,stranger,'Empresa B']);
   await pg.query('insert into public.sm_consents(id,company_id,subject_ref,adult_confirmed,consent,evidence) values($1,$2,$3,true,true,$4)',[consent,company,'ficticio','teste']);
@@ -47,6 +49,17 @@ before(async()=>{
 });
 after(()=>pg.close());
 
+test('all scripts can be applied twice without changing data',async()=>{
+  const counts=async()=>({companies:(await pg.query('select * from public.sm_companies')).rows.length,consents:(await pg.query('select * from public.sm_consents')).rows.length,products:(await pg.query('select * from public.sm_products')).rows.length});
+  const before=await counts();
+  for (const file of ['sql/setup.sql','sql/upgrade_v05.sql','sql/upgrade_v08.sql','sql/upgrade_v09.sql','sql/upgrade_v10.sql'])
+    await pg.exec(await readFile(new URL(file,root),'utf8'));
+  for (const file of (await readdir(new URL('supabase/migrations/',root))).filter(f=>f.endsWith('.sql')).sort())
+    await pg.exec(await readFile(new URL('supabase/migrations/'+file,root),'utf8'));
+  // upgrade_v11 roda depois da migração de integridade (usa sm_private).
+  await pg.exec(await readFile(new URL('sql/upgrade_v11.sql',root),'utf8'));
+  assert.deepEqual(await counts(),before);
+});
 test('owner sees only their company; stranger cannot read products or consent',async()=>{
   await asUser(owner,async()=>assert.equal((await pg.query('select id from public.sm_companies')).rows.length,1));
   await asUser(stranger,async()=>{
@@ -65,6 +78,10 @@ test('owner cannot insert results, write scores or read backend secret',()=>asUs
   await fails(()=>pg.query('update public.sm_leads set score=100'),/permission denied/);
   await fails(()=>pg.query('select * from sm_private.backend_keys'),/permission denied/);
   await fails(()=>record(result,'wrong'),/Escrita exclusiva/);
+}));
+test('owner cannot delete a consent; the audit trail survives',()=>asUser(owner,async()=>{
+  await fails(()=>pg.query('delete from public.sm_consents'),/permission denied/);
+  assert.equal((await pg.query('select * from public.sm_consents')).rows.length,1);
 }));
 test('backend derives score and provenance, retries are idempotent, CRM changes are audited',()=>asUser(owner,async()=>{
   const saved=await record();
@@ -121,8 +138,31 @@ test('another tenant cannot review or read an existing recommendation',()=>asUse
   assert.equal((await pg.query('select * from public.sm_recommendations')).rows.length,0);
   await fails(()=>pg.query("select public.sm_review_recommendation($1,$2,'approved')",[company,id]),/Empresa inacessível/);
 }));
+test('salted writer key works and the old unsalted key still works',async()=>{
+  const crypto=await import('node:crypto');
+  const salt='a'.repeat(32);
+  const salted=crypto.createHash('sha256').update(salt+secret).digest();
+  await pg.query("update sm_private.backend_keys set secret_hash=$1, secret_salt=$2",[salted,salt]);
+  await asUser(owner,async()=>assert.equal((await record(result,secret,randomUUID())).lead_score,90));
+  await pg.query("update sm_private.backend_keys set secret_hash=sha256(convert_to($1,'UTF8')), secret_salt=null",[secret]);
+  await asUser(owner,async()=>assert.equal((await record(result,secret,randomUUID())).lead_score,90));
+});
+test('LGPD delete removes only that subject data',async()=>{
+  const other = randomUUID();
+  await pg.query('insert into public.sm_consents(id,company_id,subject_ref,adult_confirmed,consent,evidence) values($1,$2,$3,true,true,$4)',[other,company,'outro','teste']);
+  await pg.exec('begin; set local role authenticated');
+  await pg.query("select set_config('request.jwt.claim.sub',$1,true)",[owner]);
+  await record(result,secret,randomUUID(),company,other);
+  await pg.exec('commit');
+  assert.ok((await pg.query('select * from public.sm_recommendations')).rows.length>=1);
+  await pg.query('delete from public.sm_consents where id=$1',[consent]);
+  assert.equal((await pg.query('select * from public.sm_consents where subject_ref=$1',['ficticio'])).rows.length,0);
+  assert.equal((await pg.query('select * from public.sm_recommendations r join public.sm_consents c on c.company_id=r.company_id and c.id=r.consent_id where c.subject_ref=$1',['outro'])).rows.length,1);
+  // Restaura o consentimento principal para os testes seguintes não dependerem dele.
+  await pg.query('insert into public.sm_consents(id,company_id,subject_ref,adult_confirmed,consent,evidence) values($1,$2,$3,true,true,$4)',[consent,company,'ficticio','teste']);
+});
 test('all privileged functions are private with fixed search paths',async()=>{
   const functions=(await pg.query("select n.nspname,p.proname,p.proconfig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where p.prosecdef and n.nspname in ('public','sm_private')")).rows;
-  assert.equal(functions.length,3);
+  assert.equal(functions.length,4);
   for(const fn of functions){assert.equal(fn.nspname,'sm_private');assert.ok(fn.proconfig.some(c=>c.startsWith('search_path=')));}
 });

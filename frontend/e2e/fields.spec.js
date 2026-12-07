@@ -250,6 +250,12 @@ test("all navigation screens open and unconfigured APIs explain their requiremen
     ).toBeVisible();
   }
   await nav(page, "Monitor social");
+  await page
+    .getByText(
+      "Conectores com credenciais (Instagram, Facebook e outras redes)",
+      { exact: true },
+    )
+    .click();
   await page.getByLabel("Segredo operacional").fill("x".repeat(32));
   await expect(
     page.getByRole("button", { name: "Testar API" }).first(),
@@ -337,7 +343,11 @@ test("demo consent, intent, text, analysis, review, details and revocation work 
   await page.getByRole("button", { name: "Aprovar recomendação" }).click();
   await expect(page.getByRole("alert")).toContainText("Revisão fictícia");
   await page.getByText("Detalhes da análise", { exact: true }).click();
-  await expect(page.locator("details").filter({has:page.getByText("Detalhes da análise",{exact:true})})).toHaveAttribute("open", "");
+  await expect(
+    page
+      .locator("details")
+      .filter({ has: page.getByText("Detalhes da análise", { exact: true }) }),
+  ).toHaveAttribute("open", "");
   await page.getByLabel("Necessidade expressa").fill("Roupa feminina");
   await page
     .getByRole("button", { name: "Simular recomendação (sem Gemini)" })
@@ -411,6 +421,12 @@ test("connected monitor tests and collection render statuses and aggregates", as
 }) => {
   const { calls } = await connected(page);
   await nav(page, "Monitor social");
+  await page
+    .getByText(
+      "Conectores com credenciais (Instagram, Facebook e outras redes)",
+      { exact: true },
+    )
+    .click();
   await expect(page.getByRole("button", { name: "Testar API" })).toBeDisabled();
   await page.getByLabel("Segredo operacional").fill("x".repeat(32));
   await page.getByRole("button", { name: "Testar API" }).click();

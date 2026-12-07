@@ -48,3 +48,17 @@ test('jeans never silently substitutes chino',()=>{
  assert.equal(localAnalysis('calça jeans','auto',demoProducts.filter(p=>p.name.includes('chino'))).status,'no_match');
  assert.equal(localAnalysis('calça jeans até R$ 10','auto',demoProducts).status,'no_match');
 });
+
+
+test('generic menswear respects explicit catalog metadata, budget and stock',()=>{
+ for (const query of ['roupa masculina','roupas masculinas','vestuário masculino']) {
+  const r=localAnalysis(query,'auto',demoProducts);
+  assert.equal(r.status,'pending_human_approval');
+  assert.ok(r.catalog_snapshot.every(p=>p.description.includes('vestuario masculino')));
+  if (query==='roupa masculina') assert.ok(r.offer.message.includes('Camiseta masculina'));
+ }
+ assert.equal(localAnalysis('roupa masculina','auto',[{id:'x',name:'Vestido feminino',description:'roupa feminina',stock:2,price:20}]).status,'no_match');
+ assert.equal(localAnalysis('roupa masculina até R$ 1','auto',demoProducts).status,'no_match');
+ assert.equal(localAnalysis('roupa masculina','auto',demoProducts.map(p=>({...p,stock:0}))).status,'no_match');
+ assert.equal(localAnalysis('roupa feminina','auto',demoProducts).status,'no_match');
+});

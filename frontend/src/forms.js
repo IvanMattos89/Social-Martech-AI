@@ -85,10 +85,16 @@ export function localAnalysis(text, intent, products) {
   const budget = budgetMatch ? Number(budgetMatch[1].replace(/\./g,"").replace(",",".")) : null;
   const inferred = /\b(nao quero comprar|nao vou comprar|sem interesse)\b/.test(q) ? "curiosidade" : /\b(comprar|adquirir|encomendar)\b/.test(q) ? "compra" : /\b(pesquisando|pesquisar|comparar|procurando|buscando)\b/.test(q) ? "pesquisa" : "curiosidade";
   const chosen = intent === "auto" ? inferred : intent;
+  const garment = /\b(roupa|roupas|vestuario)\b/.test(q);
+  const masculine = /\b(masculino|masculina|masculinos|masculinas)\b/.test(q);
+  const feminine = /\b(feminino|feminina|femininos|femininas)\b/.test(q);
   const specific = ["jeans","chino","linho","algodao","bluetooth","denim","sarja","alfaiataria"].filter(t=>words(q).has(t));
   const types = ["calca","camiseta","camisa","bermuda","fone","vestido","tenis","sapato","mochila"].filter(t=>words(q).has(t));
   const found = products.filter(p => Number.isFinite(+p.price) && +p.price >= 0 && p.stock > 0 && (budget === null || +p.price <= budget)).map(p => {
     const name = words(p.name), all = words(p.name+" "+p.description);
+    if (garment && !["roupa","roupas","vestuario"].some(t=>all.has(t))) return {p,score:0,reason:""};
+    if (masculine && !["masculino","masculina","masculinos","masculinas"].some(t=>all.has(t))) return {p,score:0,reason:""};
+    if (feminine && !["feminino","feminina","femininos","femininas"].some(t=>all.has(t))) return {p,score:0,reason:""};
     if (!specific.every(t=>all.has(t)) || (types.length && !types.some(t=>name.has(t)))) return {p,score:0,reason:""};
     const direct = tokens.filter(t => all.has(t));
     const context = expanded.filter(t => all.has(t));
