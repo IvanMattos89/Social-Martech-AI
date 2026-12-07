@@ -127,8 +127,7 @@ export default function AssistantRail({ navigate, capabilities }) {
         <p>
           Configuração do sistema
           <small>
-            Gemini {capabilities?.gemini ? "configurado" : "pendente"} ·
-            Supabase {capabilities?.database ? "configurado" : "pendente"}
+            Gemini {capabilities?.gemini ? "configurado" : "pendente"} · Muse {capabilities?.muse ? "configurado" : "pendente"} · Supabase {capabilities?.database ? "configurado" : "pendente"}
           </small>
         </p>
       </div>

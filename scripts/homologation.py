@@ -47,6 +47,10 @@ def embedding():
 def generation():
     data=request("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{"x-goog-api-key":os.environ["HOMOLOG_GEMINI_KEY"]},{"contents":[{"parts":[{"text":"Responda apenas OK. Teste fictício de homologação."}]}]})
     if not any(p.get("text","").strip() for c in data.get("candidates",[]) for p in c.get("content",{}).get("parts",[])): raise ValueError("Empty generation")
+def muse_generation():
+    data=request("https://api.meta.ai/v1/chat/completions",{"Authorization":"Bearer "+os.environ["HOMOLOG_MUSE_KEY"]},{'model':'muse-spark-1.3','messages':[{'role':'user','content':'Responda apenas OK. Teste fictício de homologação.'}],'temperature':0})
+    content=data['choices'][0]['message']['content']
+    if not isinstance(content,str) or not content.strip(): raise ValueError("Empty generation")
 def pages():
     url="https://ivanmattos89.github.io/Social-Martech-AI/"
     with urllib.request.build_opener(NoRedirect()).open(url,timeout=30) as response:
@@ -59,6 +63,7 @@ probe("supabase_anon",base,anon)
 probe("supabase_login_and_logout",base+["HOMOLOG_EMAIL","HOMOLOG_PASSWORD"],login)
 probe("gemini_embedding",["HOMOLOG_GEMINI_KEY"],embedding)
 probe("gemini_generation",["HOMOLOG_GEMINI_KEY"],generation)
+probe("muse_generation",["HOMOLOG_MUSE_KEY"],muse_generation)
 for name in ["cross_tenant_real_jwt","rag_end_to_end","concurrent_revocation","n8n_live","social_apis","backup_restore","load","pentest","lgpd_review"]:
     results.append({"test":name,"status":"NOT_IMPLEMENTED"})
 Path("homologation-results.json").write_text(json.dumps(results,indent=2),encoding="utf-8")

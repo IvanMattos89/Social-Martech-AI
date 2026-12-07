@@ -1,4 +1,5 @@
 import hardening
+import ai
 import os,json,re,urllib.request,urllib.parse,urllib.error,uuid
 
 def call(path, token=None, method='GET', payload=None):
@@ -45,6 +46,6 @@ def analyze(data, token, runner, api=call):
     if len(secret)<32: raise ValueError('Configure SM_WRITE_SECRET no backend')
     result['intent_observed']=intent
     result['catalog_snapshot']=snapshot
-    result['generation_model']=os.getenv('GEMINI_MODEL','gemini-3.5-flash-lite')
+    result['generation_model']=ai.model_name()
     request_id=uid(data['request_id']) if data.get('request_id') else str(uuid.uuid4())
     return api('/rest/v1/rpc/sm_record_recommendation',token,'POST',{'p_company':company,'p_consent':consent,'p_request':request_id,'p_result':result,'p_write_secret':secret})
